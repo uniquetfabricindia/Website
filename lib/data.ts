@@ -1,0 +1,341 @@
+import { Product } from "@/types";
+
+export const CATEGORIES = [
+    { id: 'men', name: 'Men', href: '/shop/men', image: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?q=80&w=2070&auto=format&fit=crop' },
+    { id: 'women', name: 'Women', href: '/shop/women', image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=2070&auto=format&fit=crop' },
+    { id: 'kids', name: 'Kids', href: '/shop/kids', image: 'https://images.unsplash.com/photo-1519233940173-100234ac6c0f?q=80&w=2070&auto=format&fit=crop' },
+];
+
+export const INITIAL_MOCK_PRODUCTS: Product[] = [
+    {
+        id: '1',
+        name: 'Oversized Streetwear Tee',
+        price: 999,
+        originalPrice: 1999,
+        discount: 50,
+        image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop',
+        images: [
+            'https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=1000&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'
+        ],
+        category: 'Men',
+        sizes: ['S', 'M', 'L', 'XL'],
+        colors: ['#000000', '#FFFFFF', '#808080'],
+        isNew: true,
+        description: 'Premium cotton oversized t-shirt with street style graphic print. Comfortable fit for all-day wear.',
+        rating: 4.5,
+        reviewCount: 120
+    },
+    {
+        id: '2',
+        name: 'Vintage Wash Hoodie',
+        price: 2499,
+        originalPrice: 4999,
+        discount: 50,
+        image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1591047139829-d91aec96bcba?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Women',
+        sizes: ['XS', 'S', 'M', 'L'],
+        colors: ['#3b82f6', '#000000'],
+        isNew: false,
+        description: 'Cozy vintage wash hoodie perfect for winter layering.',
+        rating: 4.8,
+        reviewCount: 85
+    },
+    {
+        id: '3',
+        name: 'Cargo Joggers',
+        price: 1499,
+        originalPrice: 2999,
+        discount: 50,
+        image: 'https://images.unsplash.com/photo-1517438476312-10d79c077309?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1517438476312-10d79c077309?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Men',
+        sizes: ['30', '32', '34', '36'],
+        colors: ['#000000', '#556b2f'],
+        isNew: true,
+        description: 'Functional cargo joggers with multiple pockets.',
+        rating: 4.2,
+        reviewCount: 45
+    },
+    {
+        id: '4',
+        name: 'Urban Utility Vest',
+        price: 3499,
+        originalPrice: 6999,
+        discount: 50,
+        image: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1543084730-d137d1d24a69?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Men',
+        sizes: ['M', 'L', 'XL'],
+        colors: ['#1a1a1b', '#2c3e50'],
+        isNew: true,
+        description: 'Technical utility vest with modular pocket system. Engineered for urban exploration.',
+        rating: 4.9,
+        reviewCount: 28
+    },
+    {
+        id: '5',
+        name: 'Acid Wash Denim Jacket',
+        price: 3999,
+        originalPrice: 7999,
+        discount: 50,
+        image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Women',
+        sizes: ['S', 'M', 'L'],
+        colors: ['#8ba5c9', '#55657d'],
+        isNew: false,
+        description: 'Premium acid-wash denim jacket with oversized silhouette and custom metallic hardware.',
+        rating: 4.7,
+        reviewCount: 64
+    },
+    {
+        id: '6',
+        name: 'Miniature Hype Tee',
+        price: 699,
+        originalPrice: 1199,
+        discount: 40,
+        image: 'https://images.unsplash.com/photo-1622243503549-063a5658097b?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1519457431-7571f55b13d4?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1622243503549-063a5658097b?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Kids',
+        sizes: ['2Y', '4Y', '6Y', '8Y'],
+        colors: ['#FFFFFF', '#000000', '#F3F4F6'],
+        isNew: true,
+        description: 'Street-ready cotton tee for the next generation of hypebeasts.',
+        rating: 4.4,
+        reviewCount: 15
+    },
+    {
+        id: '7',
+        name: 'Graphite Tech Shell',
+        price: 5499,
+        originalPrice: 9999,
+        discount: 45,
+        image: 'https://images.unsplash.com/photo-1534030347209-467a5b0ad3e6?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1534030347209-467a5b0ad3e6?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Men',
+        sizes: ['S', 'M', 'L', 'XL'],
+        colors: ['#303030', '#121212'],
+        isNew: false,
+        description: 'Weather-resistant technical shell with taped seams and breathable interior membrane.',
+        rating: 5.0,
+        reviewCount: 42
+    },
+    {
+        id: '8',
+        name: 'Cyber Noir Cargo Skirt',
+        price: 2199,
+        originalPrice: 4299,
+        discount: 48,
+        image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1554412933-514a83d2f3c8?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Women',
+        sizes: ['24', '26', '28'],
+        colors: ['#000000', '#222222'],
+        isNew: true,
+        description: 'Industrial-inspired cargo skirt with detachable pockets and adjustable nylon straps.',
+        rating: 4.6,
+        reviewCount: 37
+    },
+    {
+        id: '9',
+        name: 'Junior Pilot Parka',
+        price: 2499,
+        originalPrice: 4999,
+        discount: 50,
+        image: 'https://images.unsplash.com/photo-1601054704854-1a2e79dea4d3?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1601054704854-1a2e79dea4d3?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Kids',
+        sizes: ['4Y', '6Y', '8Y', '10Y'],
+        colors: ['#4b5320', '#1a1a1a'],
+        isNew: true,
+        description: 'Miniature version of our signature pilot parka. Heavyweight warmth with urban flair.',
+        rating: 4.9,
+        reviewCount: 12
+    },
+    {
+        id: '10',
+        name: 'Monolith Woven Joggers',
+        price: 2999,
+        originalPrice: 5999,
+        discount: 50,
+        image: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1542272454315-4c01d7abdf4a?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Men',
+        sizes: ['30', '32', '34'],
+        colors: ['#2e2e2e', '#000000'],
+        isNew: false,
+        description: 'Textured woven joggers with anatomical knee construction for maximum mobility.',
+        rating: 4.3,
+        reviewCount: 89
+    },
+    {
+        id: '11',
+        name: 'Zenith Puffer Gilet',
+        price: 3499,
+        originalPrice: 6999,
+        discount: 50,
+        image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1591047139829-d91aec96bcba?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Women',
+        sizes: ['S', 'M', 'L'],
+        colors: ['#ece7e1', '#d1ccc0'],
+        isNew: true,
+        description: 'Sleek, high-loft puffer gilet with water-resistant finish and hidden pocket detailing.',
+        rating: 4.8,
+        reviewCount: 31
+    },
+    {
+        id: '12',
+        name: 'Tiny Titan Hooded Windbreaker',
+        price: 1899,
+        originalPrice: 3499,
+        discount: 45,
+        image: 'https://images.unsplash.com/photo-1519233940173-100234ac6c0f?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1622243503549-063a5658097b?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1519233940173-100234ac6c0f?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Kids',
+        sizes: ['6Y', '8Y', '10Y', '12Y'],
+        colors: ['#000000', '#FF0000'],
+        isNew: false,
+        description: 'Lightweight, durable windbreaker for active juniors. Essential for transition weather.',
+        rating: 4.6,
+        reviewCount: 22
+    },
+    {
+        id: '13',
+        name: 'Ghost Knit Oversized Jumper',
+        price: 4999,
+        originalPrice: 8999,
+        discount: 44,
+        image: 'https://images.unsplash.com/photo-1610664914448-70111f9bf349?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1610664914448-70111f9bf349?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1610664914448-70111f9bf349?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Men',
+        sizes: ['M', 'L', 'XL'],
+        colors: ['#f4f4f5', '#a1a1aa'],
+        isNew: true,
+        description: 'Heavyweight loopback knit jumper with dropped shoulders and distressed hems.',
+        rating: 4.9,
+        reviewCount: 19
+    },
+    {
+        id: '14',
+        name: 'Vanguard Cargo Trousers',
+        price: 4499,
+        originalPrice: 8999,
+        discount: 50,
+        image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Men',
+        sizes: ['30', '32', '34', '36'],
+        colors: ['#000000', '#2d3436'],
+        isNew: true,
+        description: 'Combat-inspired trousers featuring military-grade ripstop fabric and 12-pocket configuration.',
+        rating: 4.8,
+        reviewCount: 56
+    },
+    {
+        id: '15',
+        name: 'Neo-Tokyo Oversized Hoodie',
+        price: 5999,
+        originalPrice: 11999,
+        discount: 50,
+        image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=1000&auto=format&fit=crop',
+        hoverImage: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=1000&auto=format&fit=crop',
+        images: ['https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=1000&auto=format&fit=crop'],
+        category: 'Women',
+        sizes: ['S', 'M', 'L'],
+        colors: ['#000000', '#1a1a1a'],
+        isNew: true,
+        description: 'Cyberpunk-inspired hoodie with high-gloss graphic prints and extended sleeve cuffs.',
+        rating: 5.0,
+        reviewCount: 33
+    }
+];
+
+// Programmatic Generation for Performance Testing (500+ items)
+const generateMockProducts = (count: number): Product[] => {
+    const categories = ['Men', 'Women', 'Kids'];
+    const names = [
+        'Urban', 'Cyber', 'Vintage', 'Neo', 'Ghost', 'Vanguard', 'Monolith', 'Zenith',
+        'Technical', 'Refined', 'Archive', 'Signature', 'Elite', 'Boutique', 'Nomad'
+    ];
+    const types = [
+        'Tee', 'Hoodie', 'Joggers', 'Shell', 'Parka', 'Gilet', 'Trousers', 'Jumper',
+        'Cargo', 'Denim', 'Utility', 'Vest', 'Windbreaker', 'Bomber', 'Shorts'
+    ];
+    const imageCollections = {
+        'Men': [
+            'https://images.unsplash.com/photo-1576566588028-4147f3842f27',
+            'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a',
+            'https://images.unsplash.com/photo-1517438476312-10d79c077309',
+            'https://images.unsplash.com/photo-1523381210434-271e8be1f52b',
+            'https://images.unsplash.com/photo-1543084730-d137d1d24a69'
+        ],
+        'Women': [
+            'https://images.unsplash.com/photo-1556905055-8f358a7a47b2',
+            'https://images.unsplash.com/photo-1509631179647-0177331693ae',
+            'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f',
+            'https://images.unsplash.com/photo-1594938298603-c8148c4dae35',
+            'https://images.unsplash.com/photo-1554412933-514a83d2f3c8'
+        ],
+        'Kids': [
+            'https://images.unsplash.com/photo-1622243503549-063a5658097b',
+            'https://images.unsplash.com/photo-1601054704854-1a2e79dea4d3',
+            'https://images.unsplash.com/photo-1519233940173-100234ac6c0f',
+            'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1',
+            'https://images.unsplash.com/photo-1519457431-7571f55b13d4'
+        ]
+    };
+
+    const extraProducts: Product[] = [];
+    for (let i = 20; i <= count + 19; i++) {
+        const category = categories[Math.floor(Math.random() * categories.length)];
+        const nameText = `${names[Math.floor(Math.random() * names.length)]} ${types[Math.floor(Math.random() * types.length)]}`;
+        const name = `${nameText} Arc-${i.toString().padStart(3, '0')}`;
+        const basePrice = Math.floor(Math.random() * 8000) + 1200;
+        const discount = Math.random() > 0.7 ? Math.floor(Math.random() * 40) + 10 : 0;
+        const price = Math.floor(basePrice * (1 - discount / 100));
+
+        const catImages = imageCollections[category as keyof typeof imageCollections];
+        const randomImgBase = catImages[Math.floor(Math.random() * catImages.length)];
+
+        extraProducts.push({
+            id: i.toString(),
+            name: name,
+            price: price,
+            originalPrice: basePrice,
+            discount: discount,
+            image: `${randomImgBase}?q=80&w=1000&auto=format&fit=crop`,
+            hoverImage: `${randomImgBase}?q=80&w=1001&auto=format&fit=crop`,
+            images: [`${randomImgBase}?q=80&w=1000&auto=format&fit=crop`],
+            category: category,
+            sizes: ['S', 'M', 'L', 'XL'],
+            colors: ['#000000', '#FFFFFF', '#808080', '#303030'],
+            isNew: Math.random() > 0.8,
+            description: `Premium ${category} apparel from our latest technical series. Crafted for performance and urban style.`,
+            rating: parseFloat((Math.random() * (5 - 3.5) + 3.5).toFixed(1)),
+            reviewCount: Math.floor(Math.random() * 200) + 5
+        });
+    }
+    return extraProducts;
+};
+
+export const MOCK_PRODUCTS: Product[] = [
+    ...INITIAL_MOCK_PRODUCTS,
+    ...generateMockProducts(485)
+];

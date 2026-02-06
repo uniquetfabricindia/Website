@@ -1,0 +1,62 @@
+UNIQUE T. ARCHIVE - ACTIVE CURATION CODES
+=========================================
+
+1.  CODE: FIRST100
+    TYPE: FLAT OFF
+    VALUE: ₹100
+    DESC: For first-time archival acquisitions.
+    MIN_ORDER: ₹0
+
+2.  CODE: UNIQUE10
+    TYPE: PERCENTAGE
+    VALUE: 10%
+    DESC: Flat 10% reduction across the entire collection.
+    MIN_ORDER: ₹0
+
+3.  CODE: ARCHIVE20
+    TYPE: PERCENTAGE
+    VALUE: 20%
+    DESC: Unlock 20% reduction for curated collections above ₹5,000.
+    MIN_ORDER: ₹5000
+
+4.  CODE: LUXE500
+    TYPE: FLAT OFF
+    VALUE: ₹500
+    DESC: Premium reduction for orders exceeding ₹3,000.
+    MIN_ORDER: ₹3000
+
+5.  CODE: STEAL15
+    TYPE: PERCENTAGE
+    VALUE: 15%
+    DESC: Limited-time 15% reduction on all artifacts.
+    MIN_ORDER: ₹0
+
+6.  CODE: BOUTIQUE25
+    TYPE: PERCENTAGE
+    VALUE: 25%
+    DESC: Exclusive 25% reduction for bulk curations over ₹10,000.
+    MIN_ORDER: ₹10000
+
+7.  CODE: MAROON
+    TYPE: FLAT OFF
+    VALUE: ₹200
+    DESC: Signature Maroon season special reduction.
+    MIN_ORDER: ₹1500
+
+8.  CODE: STUDENT10
+    TYPE: PERCENTAGE
+    VALUE: 10%
+    DESC: Archival support for the next generation of curators.
+    MIN_ORDER: ₹0
+
+9.  CODE: WELCOME
+    TYPE: PERCENTAGE
+    VALUE: 5%
+    DESC: A soft entry into the Unique T. Archive.
+    MIN_ORDER: ₹0
+
+10. CODE: FREESHIP
+    TYPE: SHIPPING
+    VALUE: FREE
+    DESC: Complimentary global archival delivery on any order.
+    MIN_ORDER: ₹0
