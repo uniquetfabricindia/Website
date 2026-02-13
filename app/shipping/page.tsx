@@ -1,11 +1,13 @@
 "use client";
 import React from "react";
 import { Truck, Globe, Clock, ShieldCheck } from "lucide-react";
+import { BackButton } from "@/components/global/BackButton";
 
 export default function ShippingPage() {
     return (
         <div className="bg-cream min-h-screen py-20 px-6">
             <div className="container mx-auto max-w-4xl">
+                <BackButton className="mb-12" />
                 <div className="text-center mb-20">
                     <span className="text-gold font-bold tracking-[0.4em] uppercase text-xs mb-4 block">Logistics</span>
                     <h1 className="text-5xl md:text-8xl font-heading font-black text-slate uppercase">Shipping <span className="italic font-medium text-maroon">Information</span></h1>

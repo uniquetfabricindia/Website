@@ -1,12 +1,14 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { BackButton } from "@/components/global/BackButton";
 
 export default function AboutPage() {
     return (
         <div className="container mx-auto px-6 pt-40 pb-32 max-w-5xl text-center">
+            <BackButton className="mb-12 mx-auto justify-center" />
             <span className="text-gold font-black tracking-[0.5em] uppercase text-[10px] mb-8 block font-body">The Story</span>
             <h1 className="text-5xl md:text-8xl font-heading font-black uppercase mb-12 tracking-tighter">
-                About <span className="text-maroon italic font-medium">Unique T.</span>
+                About <span className="text-maroon italic font-heading">Unique t</span>
             </h1>
 
             <div className="prose prose-lg mx-auto text-gray-600 mb-12">

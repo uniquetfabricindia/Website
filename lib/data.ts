@@ -1,9 +1,9 @@
-import { Product } from "@/types";
+import { Product, Order, CartItem, Address } from "@/types";
 
 export const CATEGORIES = [
-    { id: 'men', name: 'Men', href: '/shop/men', image: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?q=80&w=2070&auto=format&fit=crop' },
-    { id: 'women', name: 'Women', href: '/shop/women', image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=2070&auto=format&fit=crop' },
-    { id: 'kids', name: 'Kids', href: '/shop/kids', image: 'https://images.unsplash.com/photo-1519233940173-100234ac6c0f?q=80&w=2070&auto=format&fit=crop' },
+    { id: 'men', name: 'Men', href: '/shop/men', image: '/display_img/men.jpg' },
+    { id: 'women', name: 'Women', href: '/shop/women', image: '/display_img/women.jpg' },
+    { id: 'kids', name: 'Kids', href: '/shop/kids', image: '/display_img/kidgirl.jpg' },
 ];
 
 export const INITIAL_MOCK_PRODUCTS: Product[] = [
@@ -21,7 +21,7 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         ],
         category: 'Men',
         sizes: ['S', 'M', 'L', 'XL'],
-        colors: ['#000000', '#FFFFFF', '#808080'],
+        colors: ['#1C1C1C', '#FFFFFF', '#7A7A7A'],
         isNew: true,
         description: 'Premium cotton oversized t-shirt with street style graphic print. Comfortable fit for all-day wear.',
         rating: 4.5,
@@ -38,7 +38,7 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         images: ['https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1000&auto=format&fit=crop'],
         category: 'Women',
         sizes: ['XS', 'S', 'M', 'L'],
-        colors: ['#3b82f6', '#000000'],
+        colors: ['#1C1C1C', '#8B0000'],
         isNew: false,
         description: 'Cozy vintage wash hoodie perfect for winter layering.',
         rating: 4.8,
@@ -55,7 +55,7 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         images: ['https://images.unsplash.com/photo-1517438476312-10d79c077309?q=80&w=1000&auto=format&fit=crop'],
         category: 'Men',
         sizes: ['30', '32', '34', '36'],
-        colors: ['#000000', '#556b2f'],
+        colors: ['#1C1C1C', '#7A7A7A'],
         isNew: true,
         description: 'Functional cargo joggers with multiple pockets.',
         rating: 4.2,
@@ -72,7 +72,7 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         images: ['https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=1000&auto=format&fit=crop'],
         category: 'Men',
         sizes: ['M', 'L', 'XL'],
-        colors: ['#1a1a1b', '#2c3e50'],
+        colors: ['#1C1C1C', '#7A7A7A'],
         isNew: true,
         description: 'Technical utility vest with modular pocket system. Engineered for urban exploration.',
         rating: 4.9,
@@ -106,7 +106,7 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         images: ['https://images.unsplash.com/photo-1622243503549-063a5658097b?q=80&w=1000&auto=format&fit=crop'],
         category: 'Kids',
         sizes: ['2Y', '4Y', '6Y', '8Y'],
-        colors: ['#FFFFFF', '#000000', '#F3F4F6'],
+        colors: ['#FFFFFF', '#1C1C1C', '#FFE8A1'],
         isNew: true,
         description: 'Street-ready cotton tee for the next generation of hypebeasts.',
         rating: 4.4,
@@ -208,7 +208,7 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         images: ['https://images.unsplash.com/photo-1519233940173-100234ac6c0f?q=80&w=1000&auto=format&fit=crop'],
         category: 'Kids',
         sizes: ['6Y', '8Y', '10Y', '12Y'],
-        colors: ['#000000', '#FF0000'],
+        colors: ['#1C1C1C', '#B22222'],
         isNew: false,
         description: 'Lightweight, durable windbreaker for active juniors. Essential for transition weather.',
         rating: 4.6,
@@ -329,7 +329,8 @@ const generateMockProducts = (count: number): Product[] => {
             isNew: Math.random() > 0.8,
             description: `Premium ${category} apparel from our latest technical series. Crafted for performance and urban style.`,
             rating: parseFloat((Math.random() * (5 - 3.5) + 3.5).toFixed(1)),
-            reviewCount: Math.floor(Math.random() * 200) + 5
+            reviewCount: Math.floor(Math.random() * 200) + 5,
+            addedDate: new Date(Date.now() - Math.floor(Math.random() * 10) * 24 * 60 * 60 * 1000)
         });
     }
     return extraProducts;
@@ -338,4 +339,82 @@ const generateMockProducts = (count: number): Product[] => {
 export const MOCK_PRODUCTS: Product[] = [
     ...INITIAL_MOCK_PRODUCTS,
     ...generateMockProducts(485)
+];
+
+export const MOCK_ADDRESS: Address = {
+    id: 'addr_1',
+    label: 'Home',
+    name: 'Harsh User',
+    street: '123 Fashion Street',
+    city: 'Mumbai',
+    state: 'Maharashtra',
+    zip: '400001',
+    country: 'India',
+    phone: '+91 9876543210',
+    email: 'user@example.com',
+    isDefault: true
+};
+
+const TODAY_DATE = new Date();
+const THREE_DAYS_AGO = new Date();
+THREE_DAYS_AGO.setDate(TODAY_DATE.getDate() - 3);
+
+const TEN_DAYS_AGO = new Date();
+TEN_DAYS_AGO.setDate(TODAY_DATE.getDate() - 10);
+
+const FIFTEEN_DAYS_AGO = new Date();
+FIFTEEN_DAYS_AGO.setDate(TODAY_DATE.getDate() - 15);
+
+export const MOCK_ORDERS: Order[] = [
+    {
+        id: 'ORD-ELIGIBLE-001',
+        items: [
+            { ...INITIAL_MOCK_PRODUCTS[0], quantity: 1, selectedSize: 'L', selectedColor: '#1C1C1C' }
+        ],
+        total: 999,
+        status: 'Delivered',
+        date: FIFTEEN_DAYS_AGO.toISOString(),
+        trackingNumber: 'TRK123456789',
+        address: MOCK_ADDRESS,
+        paymentMethod: 'upi',
+        paymentStatus: 'Completed',
+        statusHistory: [
+            { status: 'Confirmed', date: FIFTEEN_DAYS_AGO.toISOString(), message: 'Order Confirmed' },
+            { status: 'Shipped', date: TEN_DAYS_AGO.toISOString(), message: 'Order Shipped' },
+            { status: 'Delivered', date: THREE_DAYS_AGO.toISOString(), message: 'Delivered to recipient' }
+        ]
+    },
+    {
+        id: 'ORD-EXPIRED-001',
+        items: [
+            { ...INITIAL_MOCK_PRODUCTS[1], quantity: 1, selectedSize: 'S', selectedColor: '#8B0000' }
+        ],
+        total: 2499,
+        status: 'Delivered',
+        date: '2023-01-01T10:00:00Z',
+        trackingNumber: 'TRK987654321',
+        address: MOCK_ADDRESS,
+        paymentMethod: 'card',
+        paymentStatus: 'Completed',
+        statusHistory: [
+            { status: 'Confirmed', date: '2023-01-01T10:00:00Z', message: 'Order Confirmed' },
+            { status: 'Delivered', date: TEN_DAYS_AGO.toISOString(), message: 'Delivered to recipient' }
+        ]
+    },
+    {
+        id: 'ORD-PENDING-001',
+        items: [
+            { ...INITIAL_MOCK_PRODUCTS[2], quantity: 2, selectedSize: '32', selectedColor: '#1C1C1C' }
+        ],
+        total: 2998,
+        status: 'Processing',
+        date: TODAY_DATE.toISOString(),
+        trackingNumber: 'TRK-PENDING',
+        address: MOCK_ADDRESS,
+        paymentMethod: 'cod',
+        paymentStatus: 'Pending',
+        statusHistory: [
+            { status: 'Confirmed', date: TODAY_DATE.toISOString(), message: 'Order Confirmed' }
+        ]
+    }
 ];

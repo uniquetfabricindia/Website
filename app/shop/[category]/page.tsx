@@ -1,7 +1,8 @@
 "use client";
-import React, { use } from 'react';
+import React, { use, useState, useEffect } from 'react';
 import FilterSidebar from "@/components/shop/FilterSidebar";
 import ProductCard from "@/components/shop/ProductCard";
+import ProductCardSkeleton from "@/components/shop/ProductCardSkeleton";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -14,10 +15,21 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import { BackButton } from "@/components/global/BackButton";
 
 export default function ShopPage({ params }: { params: Promise<{ category: string }> }) {
     const { category } = use(params);
     const [sortBy, setSortBy] = React.useState("featured");
+    const [isLoading, setIsLoading] = useState(true);
+
+    // Simulate Loading
+    useEffect(() => {
+        setIsLoading(true);
+        const timer = setTimeout(() => {
+            setIsLoading(false);
+        }, 1500);
+        return () => clearTimeout(timer);
+    }, [category]);
 
     // Lifted Filter State
     const [priceRange, setPriceRange] = React.useState([0, 15000]);
@@ -99,8 +111,11 @@ export default function ShopPage({ params }: { params: Promise<{ category: strin
 
     return (
         <div className="bg-cream/20 min-h-screen">
-            <div className="container mx-auto px-6 py-12 pt-32">
+            <div className="w-full max-w-[1920px] mx-auto px-4 md:px-8 py-12 pt-32">
                 {/* Breadcrumbs - Left Aligned & High Visibility */}
+                <div className="mb-6">
+                    <BackButton className="mb-4" />
+                </div>
                 <div className="mb-10 flex justify-start">
                     <Breadcrumb className="text-slate/40">
                         <BreadcrumbList>
@@ -119,9 +134,9 @@ export default function ShopPage({ params }: { params: Promise<{ category: strin
                     </Breadcrumb>
                 </div>
 
-                <div className="flex flex-col lg:flex-row gap-16">
+                <div className="flex flex-col lg:flex-row gap-8">
                     {/* Sidebar (Desktop) */}
-                    <aside className="hidden lg:block w-1/4 min-w-[300px]">
+                    <aside className="hidden lg:block w-[240px] flex-shrink-0">
                         <FilterSidebar
                             category={category}
                             searchQuery={searchQuery} setSearchQuery={setSearchQuery}
@@ -141,8 +156,8 @@ export default function ShopPage({ params }: { params: Promise<{ category: strin
                         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-8 border-b border-slate/5 pb-10">
                             <div className="text-left">
                                 <span className="text-maroon font-black tracking-[0.8em] uppercase text-[10px] mb-4 block">The Collection</span>
-                                <h1 className="text-5xl font-body font-light uppercase tracking-[0.3em] text-slate mb-4">{normalizedCategory}</h1>
-                                <p className="text-slate/40 text-[10px] uppercase tracking-[0.4em] font-medium">Archive Selection: <span className="text-slate font-bold">{products.length}</span> of {totalPossible} Artifacts</p>
+                                <h1 className="text-3xl md:text-5xl font-body font-light uppercase tracking-[0.3em] text-slate mb-4">{normalizedCategory}</h1>
+                                <p className="text-slate/40 text-[10px] uppercase tracking-[0.4em] font-medium">Curated Selection: <span className="text-slate font-bold">{products.length}</span> of {totalPossible} Items</p>
                             </div>
 
                             <div className="flex items-center gap-6 w-full md:w-auto">
@@ -174,18 +189,21 @@ export default function ShopPage({ params }: { params: Promise<{ category: strin
                                     </Sheet>
                                 </div>
 
-                                {/* Sort */}
-                                <div className="flex items-center gap-4">
-                                    <span className="text-[9px] uppercase tracking-[0.3em] font-bold text-slate/30 hidden sm:block">Sort By:</span>
+                                {/* Sort - Premium Minimalist */}
+                                <div className="flex items-center gap-3">
+                                    <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-slate/40 hidden sm:block">Sort By</span>
                                     <Select value={sortBy} onValueChange={setSortBy}>
-                                        <SelectTrigger className="w-[200px] bg-white border-slate/10 text-slate focus:ring-maroon hover:bg-slate/5 transition-all rounded-full px-6 py-6 text-[10px] uppercase tracking-widest font-bold h-auto">
-                                            <SelectValue placeholder="Featured" />
+                                        <SelectTrigger className="w-[180px] bg-white border border-slate/10 text-slate hover:border-maroon/30 transition-all duration-300 rounded-full px-5 py-5 text-[10px] uppercase tracking-widest font-bold shadow-sm hover:shadow-md">
+                                            <div className="flex items-center gap-2">
+                                                <ArrowUpDown size={12} className="text-maroon/80" />
+                                                <SelectValue placeholder="Featured" />
+                                            </div>
                                         </SelectTrigger>
-                                        <SelectContent className="bg-white border-slate/5 text-slate rounded-2xl shadow-2xl p-2">
-                                            <SelectItem value="featured" className="focus:bg-slate/5 focus:text-maroon rounded-lg text-[10px] uppercase tracking-widest font-bold py-3 transition-colors cursor-pointer">Featured</SelectItem>
-                                            <SelectItem value="newest" className="focus:bg-slate/5 focus:text-maroon rounded-lg text-[10px] uppercase tracking-widest font-bold py-3 transition-colors cursor-pointer">Newest Arrivals</SelectItem>
-                                            <SelectItem value="price-low" className="focus:bg-slate/5 focus:text-maroon rounded-lg text-[10px] uppercase tracking-widest font-bold py-3 transition-colors cursor-pointer">Price: Low to High</SelectItem>
-                                            <SelectItem value="price-high" className="focus:bg-slate/5 focus:text-maroon rounded-lg text-[10px] uppercase tracking-widest font-bold py-3 transition-colors cursor-pointer">Price: High to Low</SelectItem>
+                                        <SelectContent align="end" className="bg-white/90 backdrop-blur-xl border-slate/10 text-slate rounded-2xl shadow-[0_20px_40px_-10px_rgba(0,0,0,0.1)] p-2 min-w-[200px]">
+                                            <SelectItem value="featured" className="focus:bg-slate/5 focus:text-maroon rounded-xl text-[10px] uppercase tracking-widest font-bold py-3 pl-4 transition-colors cursor-pointer mb-1">Featured Collection</SelectItem>
+                                            <SelectItem value="newest" className="focus:bg-slate/5 focus:text-maroon rounded-xl text-[10px] uppercase tracking-widest font-bold py-3 pl-4 transition-colors cursor-pointer mb-1">Newest Arrivals</SelectItem>
+                                            <SelectItem value="price-low" className="focus:bg-slate/5 focus:text-maroon rounded-xl text-[10px] uppercase tracking-widest font-bold py-3 pl-4 transition-colors cursor-pointer mb-1">Price: Low to High</SelectItem>
+                                            <SelectItem value="price-high" className="focus:bg-slate/5 focus:text-maroon rounded-xl text-[10px] uppercase tracking-widest font-bold py-3 pl-4 transition-colors cursor-pointer">Price: High to Low</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -193,8 +211,14 @@ export default function ShopPage({ params }: { params: Promise<{ category: strin
                         </div>
 
                         {/* Product Grid */}
-                        {products.length > 0 ? (
-                            <div className="grid grid-cols-2 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-x-8 gap-y-16">
+                        {isLoading ? (
+                            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-6 gap-y-12">
+                                {[...Array(10)].map((_, i) => (
+                                    <ProductCardSkeleton key={i} />
+                                ))}
+                            </div>
+                        ) : products.length > 0 ? (
+                            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-6 gap-y-12">
                                 {products.map((product) => (
                                     <ProductCard key={product.id} product={product} />
                                 ))}

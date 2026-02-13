@@ -14,6 +14,7 @@ export interface Product {
   description: string;
   rating: number;
   reviewCount: number;
+  addedDate?: Date;
 }
 
 export interface CartItem extends Product {
@@ -27,6 +28,8 @@ export interface User {
   name: string;
   email: string;
   phone?: string;
+  dob?: string;
+  gender?: 'Male' | 'Female' | 'Other' | 'Prefer not to say';
   addresses: Address[];
 }
 
@@ -40,6 +43,11 @@ export interface Address {
   zip: string;
   country: string;
   phone: string;
+  email?: string;
+  landmark?: string;
+  flatNo?: string;
+  floorNo?: string;
+  coordinates?: { lat: number; lng: number };
   isDefault?: boolean;
 }
 

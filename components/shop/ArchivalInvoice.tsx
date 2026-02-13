@@ -1,114 +1,349 @@
 "use client";
-import React from "react";
+import { useEffect } from "react";
 import { Order } from "@/store/useOrderStore";
-import { ShieldCheck, Zap } from "lucide-react";
 
 interface ArchivalInvoiceProps {
     order: Order;
+    onClose?: () => void;
 }
 
-export default function ArchivalInvoice({ order }: ArchivalInvoiceProps) {
+export default function ArchivalInvoice({ order, onClose }: ArchivalInvoiceProps) {
+    useEffect(() => {
+        if (order) {
+            generateInvoicePDF();
+            if (onClose) onClose();
+        }
+    }, [order, onClose]);
+
     if (!order) return null;
 
+    const generateInvoicePDF = async () => {
+        const { default: jsPDF } = await import("jspdf");
+        const pdf = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4'
+        });
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 25;
+        const bottomMargin = 40;
+
+        // Brand Colors
+        const maroon = { r: 128, g: 0, b: 0 };      // #800000
+        const gold = { r: 212, g: 175, b: 55 };     // #D4AF37
+        const cream = { r: 252, g: 251, b: 249 };   // #fcfbf9
+        const darkText = { r: 60, g: 60, b: 60 };   // Dark gray for readability
+
+        // Helper function to format currency
+        const formatCurrency = (amount: number): string => {
+            return `Rs. ${amount.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+        };
+
+        // Helper function to add header to each page
+        const addHeader = () => {
+            // Cream background
+            pdf.setFillColor(cream.r, cream.g, cream.b);
+            pdf.rect(0, 0, pageWidth, 50, 'F');
+
+            // Maroon accent border at top
+            pdf.setFillColor(maroon.r, maroon.g, maroon.b);
+            pdf.rect(0, 0, pageWidth, 8, 'F');
+
+            // Gold accent stripe
+            pdf.setFillColor(gold.r, gold.g, gold.b);
+            pdf.rect(0, 8, pageWidth, 2, 'F');
+
+            // Brand name in maroon
+            pdf.setTextColor(maroon.r, maroon.g, maroon.b);
+            pdf.setFontSize(32);
+            pdf.setFont("helvetica", "bold");
+            pdf.text("UNIQUE T.", margin, 28);
+
+            // Tagline in gold
+            pdf.setTextColor(gold.r, gold.g, gold.b);
+            pdf.setFontSize(9);
+            pdf.setFont("helvetica", "normal");
+            pdf.text("Premium Streetwear Collection", margin, 38);
+
+            // Invoice label in maroon
+            pdf.setTextColor(maroon.r, maroon.g, maroon.b);
+            pdf.setFontSize(18);
+            pdf.setFont("helvetica", "bold");
+            pdf.text("INVOICE", pageWidth - margin - 40, 28);
+
+            // Order ID in gold
+            pdf.setTextColor(gold.r, gold.g, gold.b);
+            pdf.setFontSize(11);
+            pdf.setFont("helvetica", "bold");
+            pdf.text(`#${order.id}`, pageWidth - margin - 40, 38);
+        };
+
+        // Helper function to add footer
+        const addFooter = (pageNum: number) => {
+            const footerY = pageHeight - 15;
+
+            // Gold divider line
+            pdf.setDrawColor(gold.r, gold.g, gold.b);
+            pdf.setLineWidth(0.5);
+            pdf.line(margin, footerY - 5, pageWidth - margin, footerY - 5);
+
+            pdf.setFontSize(8);
+            pdf.setTextColor(maroon.r, maroon.g, maroon.b);
+            const footer1 = "UNIQUE T. - Premium Streetwear Collection";
+            const footer1Width = pdf.getTextWidth(footer1);
+            pdf.text(footer1, (pageWidth - footer1Width) / 2, footerY);
+
+            pdf.setTextColor(gold.r, gold.g, gold.b);
+            const footer2 = "For inquiries: support@uniquet.com";
+            const footer2Width = pdf.getTextWidth(footer2);
+            pdf.text(footer2, (pageWidth - footer2Width) / 2, footerY + 5);
+
+            // Page number in maroon
+            pdf.setTextColor(maroon.r, maroon.g, maroon.b);
+            pdf.setFontSize(8);
+            pdf.text(`Page ${pageNum}`, pageWidth - margin, footerY);
+        };
+
+        let currentPage = 1;
+
+        // ===== FIRST PAGE - HEADER =====
+        addHeader();
+
+        // ===== CUSTOMER & ORDER INFO =====
+        let yPos = 65;
+
+        // Customer section
+        pdf.setTextColor(maroon.r, maroon.g, maroon.b);
+        pdf.setFontSize(10);
+        pdf.setFont("helvetica", "bold");
+        pdf.text("BILL TO:", margin, yPos);
+
+        pdf.setTextColor(darkText.r, darkText.g, darkText.b);
+        pdf.setFontSize(12);
+        pdf.text(order.address.name, margin, yPos + 8);
+
+        pdf.setFontSize(9);
+        pdf.setFont("helvetica", "normal");
+        pdf.text(order.address.street, margin, yPos + 16);
+        pdf.text(`${order.address.city}, ${order.address.state}`, margin, yPos + 22);
+        pdf.text(`${order.address.zip}, ${order.address.country}`, margin, yPos + 28);
+        pdf.text(order.address.phone, margin, yPos + 34);
+
+        // Order details section
+        const rightColX = pageWidth - margin - 60;
+
+        pdf.setTextColor(maroon.r, maroon.g, maroon.b);
+        pdf.setFontSize(10);
+        pdf.setFont("helvetica", "bold");
+        pdf.text("ORDER DATE:", rightColX, yPos);
+
+        pdf.setTextColor(darkText.r, darkText.g, darkText.b);
+        pdf.setFontSize(9);
+        pdf.setFont("helvetica", "normal");
+        const dateText = new Date(order.date).toLocaleDateString('en-IN', {
+            day: '2-digit', month: 'short', year: 'numeric'
+        });
+        pdf.text(dateText, rightColX, yPos + 8);
+
+        pdf.setTextColor(maroon.r, maroon.g, maroon.b);
+        pdf.setFontSize(10);
+        pdf.setFont("helvetica", "bold");
+        pdf.text("PAYMENT:", rightColX, yPos + 20);
+
+        pdf.setTextColor(darkText.r, darkText.g, darkText.b);
+        pdf.setFontSize(9);
+        pdf.setFont("helvetica", "normal");
+        pdf.text(order.paymentMethod.toUpperCase(), rightColX, yPos + 28);
+        pdf.text(order.paymentStatus, rightColX, yPos + 34);
+
+        // ===== ITEMS TABLE =====
+        yPos = 115;
+
+        const colItem = margin + 5;
+        const colSize = margin + 85;
+        const colQty = margin + 110;
+        const colPrice = pageWidth - margin - 5;
+
+        const rowHeight = 12;
+        const tableHeaderHeight = 12;
+
+        // Function to add table header
+        const addTableHeader = (y: number) => {
+            // Maroon header background
+            pdf.setFillColor(maroon.r, maroon.g, maroon.b);
+            pdf.rect(margin, y, pageWidth - (margin * 2), tableHeaderHeight, 'F');
+
+            // Gold accent line on top of header
+            pdf.setFillColor(gold.r, gold.g, gold.b);
+            pdf.rect(margin, y, pageWidth - (margin * 2), 2, 'F');
+
+            pdf.setTextColor(cream.r, cream.g, cream.b);
+            pdf.setFont("helvetica", "bold");
+            pdf.setFontSize(9);
+
+            pdf.text("ITEM", colItem, y + 8);
+            pdf.text("SIZE", colSize, y + 8);
+            pdf.text("QTY", colQty, y + 8);
+            pdf.text("PRICE", colPrice - 25, y + 8);
+
+            return y + tableHeaderHeight;
+        };
+
+        // Add first table header
+        yPos = addTableHeader(yPos);
+
+        // Add table rows with pagination
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9);
+
+        let rowCount = 0;
+
+        for (let i = 0; i < order.items.length; i++) {
+            const item = order.items[i];
+
+            // Check if we need a new page
+            if (yPos + rowHeight > pageHeight - bottomMargin) {
+                addFooter(currentPage);
+                pdf.addPage();
+                currentPage++;
+                addHeader();
+                yPos = 65;
+                yPos = addTableHeader(yPos);
+                rowCount = 0;
+            }
+
+            // Alternating row background - cream and light gold
+            if (rowCount % 2 === 0) {
+                pdf.setFillColor(252, 250, 245); // Very light cream
+                pdf.rect(margin, yPos, pageWidth - (margin * 2), rowHeight, 'F');
+            } else {
+                pdf.setFillColor(255, 253, 245); // Very light gold
+                pdf.rect(margin, yPos, pageWidth - (margin * 2), rowHeight, 'F');
+            }
+
+            pdf.setTextColor(darkText.r, darkText.g, darkText.b);
+
+            // Item name
+            const itemName = item.name.length > 25 ? item.name.substring(0, 25) + '...' : item.name;
+            pdf.text(itemName, colItem, yPos + 8);
+
+            // Size
+            pdf.text(item.selectedSize, colSize, yPos + 8);
+
+            // Quantity
+            pdf.text(item.quantity.toString(), colQty + 3, yPos + 8);
+
+            // Price in maroon
+            pdf.setTextColor(maroon.r, maroon.g, maroon.b);
+            pdf.setFont("helvetica", "bold");
+            const itemTotal = item.price * item.quantity;
+            const priceText = formatCurrency(itemTotal);
+            const priceWidth = pdf.getTextWidth(priceText);
+            pdf.text(priceText, colPrice - priceWidth, yPos + 8);
+            pdf.setFont("helvetica", "normal");
+
+            yPos += rowHeight;
+            rowCount++;
+        }
+
+        // ===== TOTALS SECTION =====
+        yPos += 10;
+
+        // Check if we need a new page for totals
+        if (yPos + 50 > pageHeight - bottomMargin) {
+            addFooter(currentPage);
+            pdf.addPage();
+            currentPage++;
+            addHeader();
+            yPos = 65;
+        }
+
+        const totalsX = pageWidth - margin - 70;
+
+        const subtotal = order.items.reduce((acc, i) => acc + (i.price * i.quantity), 0);
+        const shipping = order.total < 1000 ? 100 : 0;
+
+        // Subtotal
+        pdf.setFontSize(9);
+        pdf.setFont("helvetica", "normal");
+        pdf.setTextColor(darkText.r, darkText.g, darkText.b);
+
+        pdf.text("Subtotal:", totalsX, yPos);
+        pdf.setTextColor(maroon.r, maroon.g, maroon.b);
+        const subtotalText = formatCurrency(subtotal);
+        const subtotalWidth = pdf.getTextWidth(subtotalText);
+        pdf.text(subtotalText, colPrice - subtotalWidth, yPos);
+
+        // Shipping
+        yPos += 8;
+        pdf.setTextColor(darkText.r, darkText.g, darkText.b);
+        pdf.text("Shipping:", totalsX, yPos);
+        pdf.setTextColor(gold.r, gold.g, gold.b);
+        const shippingText = shipping === 0 ? 'FREE' : formatCurrency(shipping);
+        const shippingWidth = pdf.getTextWidth(shippingText);
+        pdf.text(shippingText, colPrice - shippingWidth, yPos);
+
+        // Total box with gradient effect
+        yPos += 12;
+
+        // Maroon background
+        pdf.setFillColor(maroon.r, maroon.g, maroon.b);
+        pdf.rect(totalsX - 5, yPos - 8, 75, 14, 'F');
+
+        // Gold accent on top
+        pdf.setFillColor(gold.r, gold.g, gold.b);
+        pdf.rect(totalsX - 5, yPos - 8, 75, 2, 'F');
+
+        pdf.setTextColor(cream.r, cream.g, cream.b);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(11);
+        pdf.text("TOTAL:", totalsX, yPos);
+
+        const totalText = formatCurrency(order.total);
+        const totalWidth = pdf.getTextWidth(totalText);
+        pdf.text(totalText, colPrice - totalWidth, yPos);
+
+        // ===== THANK YOU MESSAGE =====
+        yPos += 30;
+
+        // Gold separator line
+        pdf.setDrawColor(gold.r, gold.g, gold.b);
+        pdf.setLineWidth(1);
+        pdf.line(margin, yPos, pageWidth - margin, yPos);
+
+        yPos += 15;
+
+        pdf.setTextColor(maroon.r, maroon.g, maroon.b);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(16);
+        const thankYou = "Thank You for Your Order!";
+        const thankYouWidth = pdf.getTextWidth(thankYou);
+        pdf.text(thankYou, (pageWidth - thankYouWidth) / 2, yPos);
+
+        yPos += 10;
+        pdf.setTextColor(gold.r, gold.g, gold.b);
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(11);
+        const visitMsg = "We look forward to serving you again.";
+        const visitWidth = pdf.getTextWidth(visitMsg);
+        pdf.text(visitMsg, (pageWidth - visitWidth) / 2, yPos);
+
+        // Add footer to last page
+        addFooter(currentPage);
+
+        // Download PDF
+        pdf.save(`Invoice-${order.id}.pdf`);
+    };
+
     return (
-        <div className="print-only w-full p-20 bg-white text-slate font-body text-left">
-            <div className="flex justify-between items-start mb-20 border-b-4 border-slate pb-10">
-                <div>
-                    <h1 className="text-4xl font-black uppercase tracking-widest text-maroon mb-2 italic">Unique T. <span className="not-italic text-slate">Archival</span></h1>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.5em] text-slate/40">Secure Curation Repository</p>
-                </div>
-                <div className="text-right">
-                    <p className="text-xl font-black uppercase tracking-tighter">Archival Invoice</p>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate/40">Transaction ID: #{order.id}</p>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-20 mb-20">
-                <div className="space-y-6">
-                    <div>
-                        <span className="text-maroon font-black tracking-[0.3em] uppercase text-[9px] mb-2 block">Curation For</span>
-                        <p className="text-lg font-black uppercase tracking-tight">{order.address.name}</p>
-                        <p className="text-[10px] font-bold uppercase text-slate/60 leading-relaxed max-w-xs italic">
-                            {order.address.street}<br />
-                            {order.address.city}, {order.address.state}, {order.address.zip}<br />
-                            {order.address.country}
-                        </p>
-                    </div>
-                    <div>
-                        <span className="text-maroon font-black tracking-[0.3em] uppercase text-[9px] mb-2 block">Communication</span>
-                        <p className="text-[10px] font-bold text-slate/60">{order.address.phone}</p>
-                    </div>
-                </div>
-                <div className="space-y-6 text-right">
-                    <div>
-                        <span className="text-maroon font-black tracking-[0.3em] uppercase text-[9px] mb-2 block">Authentication Date</span>
-                        <p className="text-[10px] font-black uppercase tracking-widest">{new Date(order.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                    </div>
-                    <div>
-                        <span className="text-maroon font-black tracking-[0.3em] uppercase text-[9px] mb-2 block">Payment Protocol</span>
-                        <p className="text-[10px] font-black uppercase tracking-widest">{order.paymentMethod} - {order.paymentStatus}</p>
-                    </div>
-                </div>
-            </div>
-
-            <table className="w-full mb-20">
-                <thead>
-                    <tr className="border-b-2 border-slate text-left">
-                        <th className="py-4 text-[10px] uppercase tracking-widest font-black">Piece Designation</th>
-                        <th className="py-4 text-[10px] uppercase tracking-widest font-black px-4">Scale</th>
-                        <th className="py-4 text-[10px] uppercase tracking-widest font-black text-center">Qty</th>
-                        <th className="py-4 text-[10px] uppercase tracking-widest font-black text-right">Valuation</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-slate/10">
-                    {order.items.map((item, idx) => (
-                        <tr key={idx}>
-                            <td className="py-6">
-                                <p className="font-black text-xs uppercase tracking-tight">{item.name}</p>
-                                <p className="text-[9px] font-bold text-slate/40 uppercase tracking-widest">Article ID: {item.id}</p>
-                            </td>
-                            <td className="py-6 px-4">
-                                <span className="text-[9px] font-black uppercase tracking-widest border border-slate/20 px-3 py-1 rounded-full">{item.selectedSize}</span>
-                            </td>
-                            <td className="py-6 text-center text-xs font-black">{item.quantity}</td>
-                            <td className="py-6 text-right text-xs font-black">₹{(item.price * item.quantity).toLocaleString()}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-
-            <div className="flex justify-end pt-10 border-t-2 border-slate">
-                <div className="w-80 space-y-4">
-                    <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-slate/40">
-                        <span>Net Curation Value</span>
-                        <span>₹{order.items.reduce((acc, i) => acc + (i.price * i.quantity), 0).toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-slate/40 border-b border-slate/5 pb-4">
-                        <span>Logistics / Delivery</span>
-                        <span>₹{order.total < 1000 ? '100' : '0'}</span>
-                    </div>
-                    <div className="flex justify-between items-end pt-4">
-                        <div className="text-left">
-                            <span className="text-maroon font-black tracking-[0.3em] uppercase text-[9px] block mb-1">Total Valuation</span>
-                            <span className="text-3xl font-black text-slate tracking-tighter leading-none">₹{order.total.toLocaleString()}</span>
-                        </div>
-                        <ShieldCheck size={24} className="text-maroon" />
-                    </div>
-                </div>
-            </div>
-
-            <div className="mt-40 pt-20 border-t border-slate/5 text-center">
-                <p className="text-[8px] font-black uppercase tracking-[0.5em] text-slate/20 leading-loose">
-                    This document serves as primary authentication for archival selection #{order.id}.<br />
-                    Secured via Unique T. Archival Logistics Protocol V3.0<br />
-                    Signature of Curator not required for digital authentication.
-                </p>
-                <div className="mt-8 flex justify-center gap-4">
-                    <Zap size={12} className="text-maroon" />
-                    <Zap size={12} className="text-maroon" />
-                    <Zap size={12} className="text-maroon" />
-                </div>
-            </div>
-        </div>
+        <button
+            onClick={generateInvoicePDF}
+            className="hidden"
+            id={`invoice-generator-${order.id}`}
+        >
+            Generate Invoice
+        </button>
     );
 }

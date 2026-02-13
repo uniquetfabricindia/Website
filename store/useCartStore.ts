@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { CartItem, Product } from '@/types';
-import { toast } from 'sonner'; // Assuming sonner or use standard toast later
+import { toast } from 'sonner';
 
 interface CartState {
   cart: CartItem[];
@@ -10,9 +10,17 @@ interface CartState {
   removeFromCart: (productId: string, size: string, color: string) => void;
   updateQuantity: (productId: string, size: string, color: string, quantity: number) => void;
   updateSize: (productId: string, oldSize: string, color: string, newSize: string) => void;
+  updateColor: (productId: string, size: string, oldColor: string, newColor: string) => void;
   setAppliedCoupon: (coupon: any | null) => void;
   clearCart: () => void;
   total: () => number;
+  getCartTotals: () => {
+    subtotal: number;
+    tax: number;
+    shipping: number;
+    discount: number;
+    grandTotal: number;
+  };
 }
 
 export const useCartStore = create<CartState>()(
@@ -55,16 +63,18 @@ export const useCartStore = create<CartState>()(
           const itemToUpdate = state.cart.find(i => i.id === id && i.selectedSize === oldSize && i.selectedColor === color);
           if (!itemToUpdate) return state;
 
+          // Check if item with new size already exists
           const existingItemWithNewSize = state.cart.find(i => i.id === id && i.selectedSize === newSize && i.selectedColor === color);
 
           if (existingItemWithNewSize) {
-            // If the item with new size already exists, merge quantities and remove the old one
+            // Merge quantities and remove the old item
             return {
               cart: state.cart.reduce((acc, item) => {
                 if (item.id === id && item.selectedSize === oldSize && item.selectedColor === color) {
-                  return acc; // filter out old size
+                  return acc; // Remove old item
                 }
                 if (item.id === id && item.selectedSize === newSize && item.selectedColor === color) {
+                  // Update quantity of existing item
                   acc.push({ ...item, quantity: item.quantity + itemToUpdate.quantity });
                 } else {
                   acc.push(item);
@@ -74,10 +84,45 @@ export const useCartStore = create<CartState>()(
             };
           }
 
+          // Just update the size
           return {
             cart: state.cart.map((item) =>
               item.id === id && item.selectedSize === oldSize && item.selectedColor === color
                 ? { ...item, selectedSize: newSize }
+                : item
+            ),
+          };
+        }),
+      updateColor: (id, size, oldColor, newColor) =>
+        set((state) => {
+          const itemToUpdate = state.cart.find(i => i.id === id && i.selectedSize === size && i.selectedColor === oldColor);
+          if (!itemToUpdate) return state;
+
+          // Check if item with new color already exists
+          const existingItemWithNewColor = state.cart.find(i => i.id === id && i.selectedSize === size && i.selectedColor === newColor);
+
+          if (existingItemWithNewColor) {
+            // Merge quantities and remove the old item
+            return {
+              cart: state.cart.reduce((acc, item) => {
+                if (item.id === id && item.selectedSize === size && item.selectedColor === oldColor) {
+                  return acc;
+                }
+                if (item.id === id && item.selectedSize === size && item.selectedColor === newColor) {
+                  acc.push({ ...item, quantity: item.quantity + itemToUpdate.quantity });
+                } else {
+                  acc.push(item);
+                }
+                return acc;
+              }, [] as CartItem[])
+            };
+          }
+
+          // Just update the color
+          return {
+            cart: state.cart.map((item) =>
+              item.id === id && item.selectedSize === size && item.selectedColor === oldColor
+                ? { ...item, selectedColor: newColor }
                 : item
             ),
           };
@@ -87,6 +132,33 @@ export const useCartStore = create<CartState>()(
       total: () => {
         const { cart } = get();
         return cart.reduce((total, item) => total + item.price * item.quantity, 0);
+      },
+      getCartTotals: () => {
+        const { cart, appliedCoupon } = get();
+        const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+
+        // Shipping Logic: Free if > 1000 or specific coupon, else 100
+        const isFreeShipCoupon = appliedCoupon?.type === "SHIPPING";
+        const shipping = (subtotal > 999 || isFreeShipCoupon || subtotal === 0) ? 0 : 100;
+
+        // Tax Logic: 12% included for display
+        const tax = Math.round(subtotal * 0.12);
+
+        let discount = 0;
+        if (appliedCoupon) {
+          if (appliedCoupon.type === "FLAT") discount = appliedCoupon.value;
+          if (appliedCoupon.type === "PERCENT") discount = Math.round((subtotal * appliedCoupon.value) / 100);
+        }
+
+        const grandTotal = Math.max(0, subtotal + shipping - discount);
+
+        return {
+          subtotal,
+          tax,
+          shipping,
+          discount,
+          grandTotal
+        };
       },
     }),
     {

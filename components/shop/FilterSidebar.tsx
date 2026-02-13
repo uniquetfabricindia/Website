@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { RotateCcw } from "lucide-react";
 
 interface FilterSidebarProps {
   category: string;
@@ -26,10 +27,10 @@ interface FilterSidebarProps {
 }
 
 const CATEGORY_MAP: Record<string, string[]> = {
-  men: ['Tee', 'Polo', 'Hoodie', 'Sweatshirt', 'Cargo', 'Denim', 'Shell', 'Jackets'],
-  women: ['Crop-Tee', 'Oversized', 'Blazers', 'Knitwear', 'Skirts', 'Dresses', 'Denim', 'Coats'],
-  kids: ['Tee', 'Polo', 'Hoodie', 'Shorts', 'Overalls', 'Sets', 'Pyjamas'],
-  all: ['Tee', 'Hoodie', 'Cargo', 'Denim', 'Shell', 'Knitwear', 'Jackets']
+  men: ['Tee', 'Polo', 'Hoodie', 'Sweatshirt', 'Cargo', 'Denim', 'Shell', 'Jackets', 'Bomber', 'Parka', 'Vest', 'Joggers', 'Chinos', 'Shorts', 'Tracksuit', 'Windbreaker', 'Trench', 'Blazer'],
+  women: ['Crop-Tee', 'Oversized', 'Blazers', 'Knitwear', 'Skirts', 'Dresses', 'Denim', 'Coats', 'Jumpsuit', 'Cardigan', 'Tank', 'Bodysuit', 'Palazzo', 'Trousers', 'Poncho', 'Romper', 'Tunic', 'Wrap'],
+  kids: ['Tee', 'Polo', 'Hoodie', 'Shorts', 'Overalls', 'Sets', 'Pyjamas', 'Romper', 'Dungarees', 'Sweatshirt', 'Track', 'Joggers', 'Dress', 'Skirt', 'Jacket', 'Vest', 'Leggings'],
+  all: ['Tee', 'Hoodie', 'Cargo', 'Denim', 'Shell', 'Knitwear', 'Jackets', 'Bomber', 'Polo', 'Sweatshirt', 'Joggers', 'Shorts', 'Blazer', 'Vest', 'Windbreaker', 'Trousers', 'Parka', 'Cardigan']
 };
 
 export default function FilterSidebar({
@@ -45,6 +46,9 @@ export default function FilterSidebar({
 }: FilterSidebarProps) {
 
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [showMoreTypes, setShowMoreTypes] = useState(false);
+  const [showMoreColors, setShowMoreColors] = useState(false);
+  const [colorSearch, setColorSearch] = useState("");
   const TRENDING_KEYWORDS = ["Oversized Tee", "Graphic Hoodie", "Noir Denim", "Signature Maroon", "Cargo Shell", "Vintage Black"];
 
   const subCats = CATEGORY_MAP[category.toLowerCase()] || CATEGORY_MAP.all;
@@ -83,6 +87,45 @@ export default function FilterSidebar({
     }
   };
 
+  // Calculate product counts for filters
+  const { MOCK_PRODUCTS } = require("@/lib/data");
+
+  const getSubCategoryCount = (subCat: string) => {
+    return MOCK_PRODUCTS.filter((p: any) => {
+      const categoryMatch = category === 'all' || category === 'new-arrivals'
+        ? true
+        : p.category.toLowerCase() === category.toLowerCase();
+      return categoryMatch && p.name.includes(subCat);
+    }).length;
+  };
+
+  const getSizeCount = (size: string) => {
+    return MOCK_PRODUCTS.filter((p: any) => {
+      const categoryMatch = category === 'all' || category === 'new-arrivals'
+        ? true
+        : p.category.toLowerCase() === category.toLowerCase();
+      return categoryMatch && p.sizes.includes(size);
+    }).length;
+  };
+
+  const getColorCount = (colorHex: string) => {
+    return MOCK_PRODUCTS.filter((p: any) => {
+      const categoryMatch = category === 'all' || category === 'new-arrivals'
+        ? true
+        : p.category.toLowerCase() === category.toLowerCase();
+      return categoryMatch && p.colors.includes(colorHex);
+    }).length;
+  };
+
+  const getRatingCount = (minStar: number) => {
+    return MOCK_PRODUCTS.filter((p: any) => {
+      const categoryMatch = category === 'all' || category === 'new-arrivals'
+        ? true
+        : p.category.toLowerCase() === category.toLowerCase();
+      return categoryMatch && p.rating >= minStar;
+    }).length;
+  };
+
   return (
     <div className="w-full bg-white rounded-[2.5rem] border border-slate/5 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.05)] sticky top-32 max-h-[75vh] flex flex-col overflow-hidden z-[90]">
       {/* Fixed Header */}
@@ -94,8 +137,9 @@ export default function FilterSidebar({
           </div>
           <button
             onClick={onReset}
-            className="text-[9px] bg-slate text-cream px-6 py-3 rounded-full font-black uppercase tracking-[0.2em] hover:bg-maroon transition-all shadow-lg active:scale-95"
+            className="flex items-center gap-2 text-[9px] text-slate/40 hover:text-maroon transition-colors uppercase tracking-[0.2em] font-black group"
           >
+            <RotateCcw size={11} className="group-hover:-rotate-180 transition-transform duration-500" />
             Reset
           </button>
         </div>
@@ -166,12 +210,11 @@ export default function FilterSidebar({
         </div>
 
         <Accordion type="multiple" defaultValue={["category", "price", "discount", "size", "color", "rating"]} className="space-y-4">
-          {/* Sub-Category Filter */}
           <AccordionItem value="category" className="border-none">
             <AccordionTrigger className="text-slate hover:text-maroon hover:no-underline text-[11px] uppercase tracking-[0.3em] font-bold py-4">Type</AccordionTrigger>
             <AccordionContent className="pt-2">
               <div className="space-y-4">
-                {subCats.map((cat) => (
+                {subCats.slice(0, showMoreTypes ? subCats.length : 6).map((cat) => (
                   <div key={cat} className="flex items-center space-x-4 group">
                     <Checkbox
                       id={cat}
@@ -179,16 +222,26 @@ export default function FilterSidebar({
                       onCheckedChange={() => toggleItem(selectedSubCats, setSelectedSubCats, cat)}
                       className="border-slate/10 data-[state=checked]:bg-maroon data-[state=checked]:border-maroon rounded-sm w-4 h-4"
                     />
-                    <Label htmlFor={cat} className="text-[11px] uppercase tracking-widest font-medium cursor-pointer text-slate/50 group-hover:text-slate transition-colors">{cat}</Label>
+                    <Label htmlFor={cat} className="text-[11px] uppercase tracking-widest font-medium cursor-pointer text-slate/50 group-hover:text-slate transition-colors flex items-center gap-2">
+                      {cat} <span className="text-slate/30 text-[10px]">({getSubCategoryCount(cat)})</span>
+                    </Label>
                   </div>
                 ))}
+                {subCats.length > 6 && (
+                  <button
+                    onClick={() => setShowMoreTypes(!showMoreTypes)}
+                    className="w-full text-center py-3 text-[10px] uppercase tracking-[0.3em] font-black text-maroon hover:text-maroon/80 transition-colors border border-slate/10 rounded-xl hover:bg-slate/5"
+                  >
+                    {showMoreTypes ? '− Show Less' : `+ ${subCats.length - 6} More`}
+                  </button>
+                )}
               </div>
             </AccordionContent>
           </AccordionItem>
 
           {/* Price Filter */}
           <AccordionItem value="price" className="border-none">
-            <AccordionTrigger className="text-slate hover:text-[#FF3B5C] hover:no-underline text-[12px] uppercase tracking-[0.2em] font-black py-4">Price</AccordionTrigger>
+            <AccordionTrigger className="text-slate hover:text-[#B22222] hover:no-underline text-[12px] uppercase tracking-[0.2em] font-black py-4">Price</AccordionTrigger>
             <AccordionContent className="pt-2">
               <div className="px-1">
                 <Slider
@@ -207,7 +260,7 @@ export default function FilterSidebar({
 
           {/* Discount Filter */}
           <AccordionItem value="discount" className="border-none">
-            <AccordionTrigger className="text-slate hover:text-[#FF3B5C] hover:no-underline text-[12px] uppercase tracking-[0.2em] font-black py-4">Reduction</AccordionTrigger>
+            <AccordionTrigger className="text-slate hover:text-[#B22222] hover:no-underline text-[12px] uppercase tracking-[0.2em] font-black py-4">Reduction</AccordionTrigger>
             <AccordionContent className="pt-2">
               <div className="px-1">
                 <Slider
@@ -237,8 +290,8 @@ export default function FilterSidebar({
                       onCheckedChange={() => setMinRating(minRating === star ? 0 : star)}
                       className="border-slate/10 data-[state=checked]:bg-maroon data-[state=checked]:border-maroon rounded-sm w-4 h-4"
                     />
-                    <Label htmlFor={`rating-${star}`} className="text-[11px] uppercase tracking-widest font-medium cursor-pointer text-slate/50 group-hover:text-slate transition-colors">
-                      {star}+ Stars Selection
+                    <Label htmlFor={`rating-${star}`} className="text-[11px] uppercase tracking-widest font-medium cursor-pointer text-slate/50 group-hover:text-slate transition-colors flex items-center gap-2">
+                      {star}+ Stars <span className="text-slate/30 text-[10px]">({getRatingCount(star)})</span>
                     </Label>
                   </div>
                 ))}
@@ -262,11 +315,14 @@ export default function FilterSidebar({
                     <Label
                       htmlFor={`size-${size}`}
                       className={cn(
-                        "w-full py-4 flex items-center justify-center border border-slate/5 rounded-xl cursor-pointer hover:bg-slate/5 transition-all text-[10px] font-bold uppercase tracking-widest",
+                        "w-full py-4 flex flex-col items-center justify-center border border-slate/5 rounded-xl cursor-pointer hover:bg-slate/5 transition-all",
                         selectedSizes.includes(size) ? "bg-slate text-cream border-slate" : "text-slate/40"
                       )}
                     >
-                      {size}
+                      <span className="text-[10px] font-bold uppercase tracking-widest">{size}</span>
+                      <span className={cn("text-[8px] mt-0.5", selectedSizes.includes(size) ? "text-cream/60" : "text-slate/30")}>
+                        ({getSizeCount(size)})
+                      </span>
                     </Label>
                   </div>
                 ))}
@@ -276,31 +332,85 @@ export default function FilterSidebar({
 
           {/* Color Filter */}
           <AccordionItem value="color" className="border-none">
-            <AccordionTrigger className="text-slate hover:text-maroon hover:no-underline text-[11px] uppercase tracking-[0.3em] font-bold py-4">Tone Pool</AccordionTrigger>
+            <AccordionTrigger className="text-slate hover:text-maroon hover:no-underline text-[11px] uppercase tracking-[0.3em] font-bold py-4">Color</AccordionTrigger>
             <AccordionContent className="pt-2">
-              <div className="flex flex-wrap gap-4">
-                {[
-                  { hex: '#000000', name: 'Obsidian' },
-                  { hex: '#FFFFFF', name: 'Ghost' },
-                  { hex: '#808080', name: 'Concrete' },
-                  { hex: '#303030', name: 'Anthracite' },
-                  { hex: '#800000', name: 'Deep Maroon' },
-                  { hex: '#556B2F', name: 'Olive' },
-                  { hex: '#000080', name: 'Navy' },
-                  { hex: '#C2B280', name: 'Sand' },
-                  { hex: '#B5A642', name: 'Brass' }
-                ].map((color, idx) => (
-                  <button
-                    key={idx}
-                    title={color.name}
-                    onClick={() => toggleItem(selectedColors, setSelectedColors, color.hex)}
-                    className={cn(
-                      "w-8 h-8 rounded-full border shadow-sm hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-maroon focus:ring-offset-2",
-                      selectedColors.includes(color.hex) ? "ring-2 ring-maroon ring-offset-2 border-transparent" : "border-slate/10"
-                    )}
-                    style={{ backgroundColor: color.hex }}
+              {/* Color Search */}
+              <div className="mb-4">
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={colorSearch}
+                    onChange={(e) => setColorSearch(e.target.value)}
+                    placeholder="Search colors..."
+                    className="w-full bg-slate/5 border border-slate/10 rounded-lg px-3 py-2 text-[10px] uppercase tracking-wider font-medium text-slate placeholder:text-slate/30 focus:outline-none focus:border-maroon transition-all"
                   />
-                ))}
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                {[
+                  { hex: '#3b82f6', name: 'Blue' },
+                  { hex: '#FFFFFF', name: 'White' },
+                  { hex: '#22c55e', name: 'Green' },
+                  { hex: '#000080', name: 'Navy Blue' },
+                  { hex: '#000000', name: 'Black' },
+                  { hex: '#808080', name: 'Grey' },
+                  { hex: '#F5F5DC', name: 'Beige' },
+                  { hex: '#964B00', name: 'Brown' },
+                  { hex: '#ef4444', name: 'Red' },
+                  { hex: '#ec4899', name: 'Pink' },
+                  { hex: '#556B2F', name: 'Olive' },
+                  { hex: '#fbbf24', name: 'Yellow' },
+                  { hex: '#800000', name: 'Maroon' },
+                  { hex: '#fb923c', name: 'Orange' },
+                  { hex: '#fafaf9', name: 'Off White' },
+                  { hex: '#b45309', name: 'Rust' },
+                  { hex: '#9333ea', name: 'Purple' },
+                  { hex: '#303030', name: 'Charcoal' },
+                  { hex: '#C3B091', name: 'Khaki' },
+                  { hex: '#FFDB58', name: 'Mustard' },
+                  { hex: '#008080', name: 'Teal' },
+                  { hex: '#FFFDD0', name: 'Cream' },
+                  { hex: '#800020', name: 'Burgundy' },
+                  { hex: '#FFE5B4', name: 'Peach' },
+                  { hex: '#2e8b57', name: 'Sea Green' },
+                  { hex: '#FF7F50', name: 'Coral' },
+                  { hex: '#D2B48C', name: 'Taupe' },
+                  { hex: '#E6E6FA', name: 'Lavender' },
+                  { hex: '#FF007F', name: 'Rose' }
+                ]
+                  .filter(color => color.name.toLowerCase().includes(colorSearch.toLowerCase()))
+                  .slice(0, showMoreColors ? undefined : 8)
+                  .map((color, idx) => {
+                    const count = getColorCount(color.hex);
+                    return (
+                      <div key={idx} className="flex items-center space-x-3 group">
+                        <Checkbox
+                          id={`color-${idx}`}
+                          checked={selectedColors.includes(color.hex)}
+                          onCheckedChange={() => toggleItem(selectedColors, setSelectedColors, color.hex)}
+                          className="border-slate/10 data-[state=checked]:bg-maroon data-[state=checked]:border-maroon rounded-sm w-4 h-4"
+                        />
+                        <div className="flex items-center gap-3 flex-1 cursor-pointer" onClick={() => toggleItem(selectedColors, setSelectedColors, color.hex)}>
+                          <div
+                            className="w-5 h-5 rounded-full border-2 border-slate/20 shadow-sm flex-shrink-0"
+                            style={{ backgroundColor: color.hex }}
+                          />
+                          <Label htmlFor={`color-${idx}`} className="text-[11px] uppercase tracking-widest font-medium cursor-pointer text-slate/50 group-hover:text-slate transition-colors flex items-center gap-2 flex-1">
+                            {color.name} <span className="text-slate/30 text-[10px]">({count})</span>
+                          </Label>
+                        </div>
+                      </div>
+                    );
+                  })}
+                {!colorSearch && (
+                  <button
+                    onClick={() => setShowMoreColors(!showMoreColors)}
+                    className="w-full text-center py-3 text-[10px] uppercase tracking-[0.3em] font-black text-maroon hover:text-maroon/80 transition-colors border border-slate/10 rounded-xl hover:bg-slate/5"
+                  >
+                    {showMoreColors ? '− Show Less' : '+ More Colors'}
+                  </button>
+                )}
               </div>
             </AccordionContent>
           </AccordionItem>

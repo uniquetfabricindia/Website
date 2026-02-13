@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Mail, Phone, MapPin, Send, Instagram, Twitter, Facebook } from "lucide-react";
+import { BackButton } from "@/components/global/BackButton";
 
 export default function ContactPage() {
     const [loading, setLoading] = useState(false);
@@ -24,9 +25,10 @@ export default function ContactPage() {
     return (
         <div className="bg-cream min-h-screen py-20 px-6">
             <div className="container mx-auto max-w-6xl">
+                <BackButton className="mb-12" />
                 <div className="text-center mb-20">
                     <span className="text-gold font-bold tracking-[0.4em] uppercase text-xs mb-4 block">Get In Touch</span>
-                    <h1 className="text-5xl md:text-8xl font-heading font-black text-slate uppercase">Contact <span className="italic font-medium text-maroon">Unique T.</span></h1>
+                    <h1 className="text-5xl md:text-8xl font-heading font-black text-slate uppercase">Contact <span className="font-brand text-maroon text-6xl md:text-9xl normal-case">Unique t</span></h1>
                     <p className="text-slate/60 mt-8 font-body text-xl max-w-2xl mx-auto italic">
                         Questions about your order or just want to tell us how much you love your new drop? We're here for it.
                     </p>
