@@ -3,6 +3,7 @@ import React, { useEffect } from "react";
 import 'aos/dist/aos.css';
 import { Toaster } from "@/components/ui/sonner";
 import { HistoryTracker } from "./HistoryTracker";
+import ContentProtection from "./ContentProtection";
 
 export function ClientProviders({ children }: { children: React.ReactNode }) {
     useEffect(() => {
@@ -47,6 +48,7 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
                 }}
             />
             <HistoryTracker />
+            <ContentProtection />
             {children}
         </>
     );

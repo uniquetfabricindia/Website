@@ -6,8 +6,14 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { MOCK_PRODUCTS } from "@/lib/data";
 import { useCartStore } from "@/store/useCartStore";
+
 import { useWishlistStore } from "@/store/useWishlistStore";
+import { useOrderStore } from "@/store/useOrderStore";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import ProductCard from "@/components/shop/ProductCard";
@@ -17,7 +23,7 @@ import ZoomImage from "@/components/shop/ZoomImage";
 import ProductDetailSkeleton from "@/components/shop/ProductDetailSkeleton";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguageStore } from "@/store/useLanguageStore";
-import { Heart, Minus, Plus, ShoppingBag, Star, Share2, ShieldCheck, Leaf, Sparkles, ChevronDown, ArrowRight, ArrowLeft, Truck } from "lucide-react";
+import { Heart, Minus, Plus, ShoppingBag, Star, Share2, ShieldCheck, Leaf, Sparkles, ChevronDown, ArrowRight, ArrowLeft, Truck, RefreshCcw } from "lucide-react";
 
 // --- Components ---
 
@@ -62,7 +68,9 @@ export default function ProductClientPage({ params }: { params: { id: string } }
     const product = MOCK_PRODUCTS.find((p) => p.id === id) || MOCK_PRODUCTS[0];
     const { addToCart } = useCartStore();
     const { addToWishlist, isInWishlist, removeFromWishlist } = useWishlistStore();
+    const { activeReplacement, processReplacement, updateActiveReplacement } = useOrderStore();
     const { t } = useLanguageStore();
+    const router = useRouter();
 
     const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
     const [selectedColor, setSelectedColor] = useState(product.colors[0]);
@@ -74,6 +82,7 @@ export default function ProductClientPage({ params }: { params: { id: string } }
     const [deliveryDate, setDeliveryDate] = useState<string | null>(null);
     const [location, setLocation] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [isExchangeModalOpen, setIsExchangeModalOpen] = useState(false);
 
     // ALL HOOKS MUST COME BEFORE ANY CONDITIONAL RETURNS
     const isWishlisted = isInWishlist(product.id);
@@ -89,6 +98,12 @@ export default function ProductClientPage({ params }: { params: { id: string } }
         return () => clearTimeout(timer);
     }, [id]);
 
+    // Manual fallback for specific pincodes or new areas not yet in API
+    const MANUAL_PINCODES: Record<string, { location: string; state: string }> = {
+        "411115": { location: "Hinjewadi, Pune", state: "Maharashtra" },
+        "411057": { location: "Hinjewadi, Pune", state: "Maharashtra" }
+    };
+
     const checkDelivery = async () => {
         if (!pincode || pincode.length !== 6) {
             toast.error("Please enter a valid 6-digit pincode");
@@ -99,6 +114,34 @@ export default function ProductClientPage({ params }: { params: { id: string } }
         setLocation(null);
         setDeliveryDate(null);
 
+        // check manual list first
+        if (MANUAL_PINCODES[pincode]) {
+            const { location, state } = MANUAL_PINCODES[pincode];
+            const unserviceableStates = ["Andaman & Nicobar Islands", "Lakshadweep"];
+
+            if (unserviceableStates.includes(state)) {
+                setLocation(`${location}, ${state}`);
+                toast.error(`Service Unavailable: We do not ship to ${state} yet.`);
+                setIsCheckingPincode(false);
+                return;
+            }
+
+            setLocation(`${location}, ${state}`);
+
+            // Calculate dynamic delivery date
+            const today = new Date();
+            const deliveryDateObj = new Date(today);
+            deliveryDateObj.setDate(today.getDate() + 4);
+
+            const options: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' };
+            const formattedDate = deliveryDateObj.toLocaleDateString('en-US', options);
+
+            setDeliveryDate(`Get it by ${formattedDate}`);
+            toast.success("Service available at this location");
+            setIsCheckingPincode(false);
+            return;
+        }
+
         try {
             const response = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
             const data = await response.json();
@@ -107,7 +150,8 @@ export default function ProductClientPage({ params }: { params: { id: string } }
                 const postOffice = data[0].PostOffice[0];
                 const state = postOffice.State;
                 const district = postOffice.District;
-                const locationString = `${district}, ${state}`;
+                const name = postOffice.Name; // Specific area name
+                const locationString = `${name}, ${district}, ${state}`;
 
                 // Real-world restriction simulation
                 const unserviceableStates = ["Andaman & Nicobar Islands", "Lakshadweep"];
@@ -130,6 +174,33 @@ export default function ProductClientPage({ params }: { params: { id: string } }
                     toast.success("Service available at this location");
                 }
             } else {
+                // Try Zippopotam fallback if main API fails (sometimes reliable for other codes)
+                try {
+                    const fallbackResponse = await fetch(`https://api.zippopotam.us/in/${pincode}`);
+                    if (fallbackResponse.ok) {
+                        const fallbackData = await fallbackResponse.json();
+                        const place = fallbackData.places[0];
+                        const state = place.state;
+                        const placeName = place['place name'];
+                        const locationString = `${placeName}, ${state}`;
+
+                        setLocation(locationString);
+                        // Calculate dynamic delivery date
+                        const today = new Date();
+                        const deliveryDateObj = new Date(today);
+                        deliveryDateObj.setDate(today.getDate() + 4);
+
+                        const options: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' };
+                        const formattedDate = deliveryDateObj.toLocaleDateString('en-US', options);
+
+                        setDeliveryDate(`Get it by ${formattedDate}`);
+                        toast.success("Service available at this location");
+                        return;
+                    }
+                } catch (e) {
+                    console.log("Fallback API also failed");
+                }
+
                 toast.error("Invalid Pincode: Please check the code and try again.");
             }
         } catch (error) {
@@ -141,11 +212,31 @@ export default function ProductClientPage({ params }: { params: { id: string } }
     };
 
     const handleAddToCart = () => {
-        addToCart(product, selectedSize, selectedColor);
+        if (activeReplacement) {
+            setIsExchangeModalOpen(true);
+            return;
+        }
+
+        addToCart(product, selectedSize, selectedColor, quantity);
         toast.success(t('product_add_to_bag'), {
             description: `${product.name} added to bag`,
             style: { background: '#FFFFFF', color: '#8B0000', border: '1px solid #8B0000' }
         });
+    };
+
+    const handleConfirmExchange = () => {
+        if (!activeReplacement) return;
+
+        updateActiveReplacement({
+            pendingItem: {
+                ...product,
+                selectedSize,
+                selectedColor,
+                quantity: 1
+            }
+        });
+        setIsExchangeModalOpen(false);
+        router.push('/replacement-payment');
     };
 
     const handleWishlist = () => {
@@ -166,16 +257,19 @@ export default function ProductClientPage({ params }: { params: { id: string } }
     }
 
     return (
-        <div className="min-h-screen bg-white text-slate selection:bg-maroon selection:text-white pt-32 pb-20">
-            <div className="container mx-auto px-0 md:px-4 lg:px-6">
+        <div className="min-h-screen bg-[#FDFBF7] text-slate selection:bg-maroon selection:text-white pt-32 pb-20 relative overflow-hidden">
+            {/* Subtle Grid Background */}
+            <div className="fixed inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
+
+            <div className="container mx-auto px-0 md:px-4 lg:px-6 relative z-10">
                 {/* Back Button */}
                 <div className="mb-8 px-4 lg:px-0">
                     <Link
                         href={`/shop/${product.category.toLowerCase()}`}
-                        className="inline-flex items-center gap-2 text-slate/60 hover:text-maroon transition-colors group"
+                        className="inline-flex items-center gap-2 text-slate/40 hover:text-maroon transition-colors group"
                     >
                         <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-                        <span className="text-xs font-bold uppercase tracking-widest">Back to {product.category} Section</span>
+                        <span className="text-[10px] font-black uppercase tracking-[0.4em]">Back to {product.category} Section</span>
                     </Link>
                 </div>
 
@@ -184,21 +278,21 @@ export default function ProductClientPage({ params }: { params: { id: string } }
                     <div className="w-full lg:w-[60%] flex flex-col gap-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             {images.map((img, idx) => (
-                                <div key={idx} className="relative w-full aspect-[3/4]">
+                                <div key={idx} className="relative w-full aspect-[3/4] bg-white rounded-[2rem] overflow-hidden border border-slate/5 shadow-xl">
                                     <ZoomImage
                                         src={img}
                                         alt={`${product.name} - View ${idx + 1}`}
                                         priority={idx < 2}
                                     />
                                     {/* Zoom Hint Icon */}
-                                    <div className="absolute bottom-4 right-4 bg-white/80 p-2 rounded-full opacity-100 pointer-events-none z-10">
+                                    <div className="absolute bottom-6 right-6 bg-white/90 backdrop-blur-md p-3 rounded-full shadow-lg border border-white/50 pointer-events-none z-10">
                                         <Sparkles className="w-4 h-4 text-maroon" />
                                     </div>
                                 </div>
                             ))}
                         </div>
-                        <p className="text-center text-xs text-slate/50 font-bold uppercase tracking-widest mt-2 flex items-center justify-center gap-2">
-                            <Sparkles size={12} /> Left click to zoom the image
+                        <p className="text-center text-[9px] text-slate/40 font-black uppercase tracking-[0.4em] mt-6 flex items-center justify-center gap-3">
+                            <Sparkles size={12} className="text-maroon/40" /> Left click to zoom the image
                         </p>
                     </div>
 
@@ -207,21 +301,21 @@ export default function ProductClientPage({ params }: { params: { id: string } }
                         <div className="sticky top-24 px-6 lg:px-0 space-y-8">
 
                             {/* Header */}
-                            <div className="border-b border-slate/10 pb-6">
-                                <h1 className="text-2xl font-bold text-slate mb-1">{product.name}</h1>
-                                <p className="text-slate/60 text-lg mb-4 font-light">Unisex Oversized Cotton T-shirt</p>
-                                <div className="flex items-center gap-4 mb-2">
-                                    <span className="text-2xl font-bold text-slate">₹{product.price.toLocaleString()}</span>
-                                    <span className="text-xl text-slate/40 line-through font-light">MRP ₹{product.originalPrice.toLocaleString()}</span>
-                                    <span className="text-[#B22222] font-bold text-lg">({Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF)</span>
+                            <div className="border-b-2 border-slate/5 pb-8">
+                                <h1 className="text-3xl md:text-5xl font-heading font-black text-slate mb-2 tracking-tighter uppercase">{product.name}</h1>
+                                <p className="text-slate/40 text-sm mb-6 font-black uppercase tracking-[0.3em]">Unisex Oversized Cotton Piece</p>
+                                <div className="flex items-center gap-6 mb-4">
+                                    <span className="text-3xl font-heading font-black text-slate tracking-tighter italic">₹{product.price.toLocaleString()}</span>
+                                    <span className="text-xl text-slate/20 line-through font-light">MRP ₹{product.originalPrice.toLocaleString()}</span>
+                                    <span className="text-maroon font-black text-xs uppercase tracking-widest">({Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% reduction)</span>
                                 </div>
-                                <p className="text-[#7A7A7A] text-xs font-bold uppercase tracking-wider">inclusive of all taxes</p>
+                                <p className="text-slate/20 text-[9px] font-black uppercase tracking-[0.4em]">inclusive of all archival taxes</p>
                             </div>
 
                             {/* Select Color */}
                             <div className="space-y-4">
-                                <span className="text-sm font-bold uppercase tracking-wider text-slate block mb-2">
-                                    Select Color: <span className="text-maroon ml-2">{getColorName(selectedColor)}</span>
+                                <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate/40 block mb-4">
+                                    Current Hue: <span className="text-maroon ml-2 italic">{getColorName(selectedColor)}</span>
                                 </span>
                                 <div className="flex gap-6">
                                     {product.colors.map((color) => (
@@ -244,8 +338,8 @@ export default function ProductClientPage({ params }: { params: { id: string } }
                             {/* Select Size */}
                             <div className="space-y-4">
                                 <div className="flex justify-between items-center">
-                                    <span className="text-sm font-bold uppercase tracking-wider text-slate">
-                                        Select Size: <span className="text-maroon ml-2">{selectedSize}</span>
+                                    <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate/40">
+                                        Archetype Size: <span className="text-maroon ml-2 italic">{selectedSize}</span>
                                     </span>
                                     <SizeGuide
                                         selectedSize={selectedSize}
@@ -259,10 +353,10 @@ export default function ProductClientPage({ params }: { params: { id: string } }
                                             key={size}
                                             onClick={() => setSelectedSize(size)}
                                             className={cn(
-                                                "w-12 h-12 rounded-full flex items-center justify-center text-sm font-bold border transition-all duration-200",
+                                                "w-14 h-14 rounded-2xl flex items-center justify-center text-sm font-black border-2 transition-all duration-500",
                                                 selectedSize === size
-                                                    ? "bg-[#F4B400] text-maroon border-[#F4B400] ring-1 ring-[#F4B400] scale-110 shadow-md"
-                                                    : "border-slate/20 text-slate hover:border-maroon hover:text-maroon"
+                                                    ? "bg-maroon text-white border-maroon scale-110 shadow-2xl"
+                                                    : "border-slate/5 bg-white text-slate hover:border-maroon/20 hover:text-maroon"
                                             )}
                                         >
                                             {size}
@@ -271,59 +365,136 @@ export default function ProductClientPage({ params }: { params: { id: string } }
                                 </div>
                             </div>
 
+                            {/* Quantity Selection */}
+                            <div className="space-y-4 pt-4 border-t border-slate/5">
+                                <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate/40 block">
+                                    Quantity Archetype
+                                </span>
+                                <div className="flex items-center gap-4">
+                                    <Select
+                                        value={quantity > 5 ? "bulk" : quantity.toString()}
+                                        onValueChange={(val) => {
+                                            if (val === "bulk") {
+                                                setQuantity(6);
+                                            } else {
+                                                setQuantity(parseInt(val));
+                                            }
+                                        }}
+                                    >
+                                        <SelectTrigger className="w-full h-14 rounded-2xl border-2 border-slate/5 bg-white text-slate font-black uppercase tracking-widest text-[11px] focus:ring-maroon focus:border-maroon transition-all shadow-sm">
+                                            <SelectValue placeholder="Select Quantity" />
+                                        </SelectTrigger>
+                                        <SelectContent className="bg-white border-2 border-slate/5 rounded-2xl shadow-2xl">
+                                            {[1, 2, 3, 4, 5].map((num) => (
+                                                <SelectItem
+                                                    key={num}
+                                                    value={num.toString()}
+                                                    className="font-black uppercase tracking-widest text-[10px] py-3 focus:bg-maroon/5 focus:text-maroon cursor-pointer"
+                                                >
+                                                    {num} {num === 1 ? 'Piece' : 'Pieces'}
+                                                </SelectItem>
+                                            ))}
+                                            <SelectItem
+                                                value="bulk"
+                                                className="font-black uppercase tracking-widest text-[10px] py-3 focus:bg-maroon/5 focus:text-maroon cursor-pointer text-maroon"
+                                            >
+                                                Bulk / Custom
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                {quantity > 5 && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        className="relative mt-4"
+                                    >
+                                        <span className="text-[9px] font-black uppercase tracking-[0.3em] text-maroon mb-2 block">Specify Bulk Units</span>
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            value={quantity}
+                                            onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
+                                            className="w-full bg-white border-2 border-maroon/20 rounded-xl px-6 py-4 text-sm font-black text-slate outline-none shadow-inner focus:border-maroon transition-all"
+                                            placeholder="Enter quantity..."
+                                        />
+                                        <div className="absolute right-6 top-1/2 -translate-y-1/2 text-maroon/40">
+                                            <Sparkles size={16} />
+                                        </div>
+                                    </motion.div>
+                                )}
+                            </div>
+
                             {/* Actions */}
                             <div className="hidden lg:flex gap-4 pt-4">
                                 <Button
                                     onClick={handleAddToCart}
-                                    className="flex-1 h-14 bg-maroon hover:bg-maroon/90 text-gold font-black uppercase tracking-wider rounded-md text-sm shadow-md transition-transform active:scale-[0.98]"
+                                    className={cn(
+                                        "flex-1 h-20 font-black uppercase tracking-[0.4em] rounded-full text-[11px] shadow-2xl transition-all hover:scale-105 active:scale-95 group relative overflow-hidden",
+                                        activeReplacement
+                                            ? "bg-slate text-white hover:bg-slate/90"
+                                            : "bg-[#1A1A1A] text-white hover:bg-maroon"
+                                    )}
                                 >
-                                    <ShoppingBag className="mr-2 h-4 w-4" /> Add to Bag
+                                    <span className="relative z-10 flex items-center justify-center gap-4">
+                                        {activeReplacement ? (
+                                            <>
+                                                <RefreshCcw className="w-4 h-4" /> Exchange Piece
+                                            </>
+                                        ) : (
+                                            <>
+                                                <ShoppingBag className="w-4 h-4" /> Add to Bag
+                                            </>
+                                        )}
+                                    </span>
+                                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
                                 </Button>
                                 <Button
                                     onClick={handleWishlist}
                                     variant="outline"
-                                    className="flex-1 h-14 border-slate/20 text-slate hover:border-slate font-bold uppercase tracking-wider rounded-md text-sm transition-colors"
+                                    className="flex-1 h-20 border-2 border-slate/5 bg-white text-slate hover:bg-slate/5 font-black uppercase tracking-[0.4em] rounded-full text-[11px] transition-all hover:scale-105 shadow-xl"
                                 >
-                                    <Heart className={cn("mr-2 h-4 w-4", isWishlisted && "fill-maroon text-maroon")} /> Wishlist
+                                    <Heart className={cn("mr-3 w-4 h-4", isWishlisted && "fill-maroon text-maroon")} /> {isWishlisted ? "Wishlisted" : "Wishlist"}
                                 </Button>
                             </div>
 
                             {/* Delivery Options */}
-                            <div className="space-y-3 pt-4">
-                                <div className="flex items-center gap-2 text-slate font-bold text-sm uppercase tracking-wider">
-                                    Delivery Options <Truck size={16} />
+                            <div className="space-y-4 pt-4">
+                                <div className="flex items-center gap-3 text-maroon font-black text-[10px] uppercase tracking-[0.5em] opacity-60">
+                                    Logistics Check <Truck size={14} />
                                 </div>
-                                <div className="flex gap-2 relative">
+                                <div className="flex gap-3 relative group">
                                     <input
                                         type="text"
-                                        placeholder="Enter pincode"
+                                        placeholder="Pincode Lookup"
                                         maxLength={6}
                                         value={pincode}
                                         onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                                        className="w-full border border-slate/20 rounded-md px-4 py-3 text-sm focus:outline-none focus:border-maroon transition-colors"
+                                        className="w-full bg-slate/5 border-2 border-transparent focus:border-maroon/20 focus:bg-white rounded-2xl px-6 py-4 text-[11px] font-black uppercase tracking-widest outline-none transition-all shadow-inner"
                                     />
                                     <button
                                         onClick={checkDelivery}
                                         disabled={pincode.length !== 6 || isCheckingPincode}
-                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-maroon font-bold text-xs px-3 hover:text-maroon/80 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-maroon font-black text-[10px] px-3 hover:scale-110 transition-transform disabled:opacity-20 uppercase tracking-widest"
                                     >
-                                        {isCheckingPincode ? "Checking..." : "Check"}
+                                        {isCheckingPincode ? "..." : "Verify"}
                                     </button>
                                 </div>
                                 {deliveryDate ? (
-                                    <div className="space-y-1">
-                                        <p className="text-xs text-green-700 font-bold flex items-center gap-1">
+                                    <div className="space-y-2 p-4 bg-green-50/50 rounded-2xl border border-green-100 italic">
+                                        <p className="text-[10px] text-green-800 font-black uppercase tracking-widest flex items-center gap-2">
                                             <Truck size={12} /> {deliveryDate}
                                         </p>
                                         {location && (
-                                            <p className="text-xs text-slate/60 font-medium">
-                                                Delivering to: <span className="text-slate/80">{location}</span>
+                                            <p className="text-[9px] text-green-700/60 font-bold uppercase tracking-widest">
+                                                Curation available at: <span className="text-green-800">{location}</span>
                                             </p>
                                         )}
                                     </div>
                                 ) : (
-                                    <p className="text-xs text-slate/50 leading-relaxed">
-                                        Please enter PIN code to check delivery time & Pay on Delivery Availability
+                                    <p className="text-[9px] text-slate/30 leading-relaxed font-black uppercase tracking-widest px-2">
+                                        Enter your coordinates to discover the arrival timeline.
                                     </p>
                                 )}
                             </div>
@@ -350,12 +521,12 @@ export default function ProductClientPage({ params }: { params: { id: string } }
                             </div>
 
                             {/* Product Details Header */}
-                            <div className="pt-6 border-t border-slate/10 space-y-3">
-                                <div className="flex items-center gap-2 text-slate font-bold text-sm uppercase tracking-wider">
-                                    Product Details <Leaf size={16} />
+                            <div className="pt-8 border-t-2 border-slate/5 space-y-4">
+                                <div className="flex items-center gap-3 text-maroon font-black text-[10px] uppercase tracking-[0.5em] opacity-60">
+                                    Archive Specifics <Leaf size={14} />
                                 </div>
-                                <p className="text-sm text-slate/70 leading-relaxed">
-                                    {product.description}. Made from 100% premium cotton, this piece is designed for ultimate comfort and style. Machine wash cold.
+                                <p className="text-[11px] text-slate/40 leading-relaxed font-black uppercase tracking-[0.2em]">
+                                    {product.description}. Curated from 100% premium archival cotton. Designed for timeless durability and effortless silhouette.
                                 </p>
                             </div>
                         </div>
@@ -393,7 +564,52 @@ export default function ProductClientPage({ params }: { params: { id: string } }
                     </Button>
                 </div>
             </div>
-        </div>
+
+            {/* Exchange Confirmation Dialog */}
+            <Dialog open={isExchangeModalOpen} onOpenChange={setIsExchangeModalOpen}>
+                <DialogContent className="max-w-md bg-white p-6 rounded-2xl">
+                    <DialogHeader>
+                        <DialogTitle className="text-xl font-bold text-slate uppercase tracking-widest">Confirm Exchange</DialogTitle>
+                        <DialogDescription className="text-sm text-slate/60">
+                            You are about to replace your old item with this new one.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    {activeReplacement && (
+                        <div className="space-y-4 py-4">
+                            <div className="flex justify-between items-center text-xs uppercase font-bold text-slate/70">
+                                <span>Returning:</span>
+                                <span>{activeReplacement?.originalItemName}</span>
+                            </div>
+                            <div className="flex justify-between items-center text-xs uppercase font-bold text-slate/70">
+                                <span>New Item:</span>
+                                <span>{product.name} ({selectedSize}, {getColorName(selectedColor)})</span>
+                            </div>
+                            <div className="h-px bg-slate/10 my-2" />
+                            <div className="flex justify-between items-center text-sm font-black text-slate">
+                                <span>Price Difference:</span>
+                                <span className={product.price - (activeReplacement?.originalItemPrice || 0) > 0 ? "text-maroon" : "text-green-600"}>
+                                    {product.price - (activeReplacement?.originalItemPrice || 0) > 0
+                                        ? `Pay ₹${product.price - (activeReplacement?.originalItemPrice || 0)}`
+                                        : `Refund ₹${Math.abs(product.price - (activeReplacement?.originalItemPrice || 0))}`}
+                                </span>
+                            </div>
+
+
+                        </div>
+                    )}
+
+                    <DialogFooter className="gap-2 sm:gap-0">
+                        <Button variant="outline" onClick={() => setIsExchangeModalOpen(false)} className="flex-1">
+                            Cancel
+                        </Button>
+                        <Button onClick={handleConfirmExchange} className="flex-1 bg-maroon text-white hover:bg-maroon/90">
+                            Confirm & Proceed
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div >
     );
 }
 

@@ -32,9 +32,11 @@ export default function ZoomImage({ src, alt, priority = false, className }: Zoo
                         src={src}
                         alt={alt}
                         fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105 selection:bg-none"
                         sizes="(max-width: 768px) 100vw, 50vw"
                         priority={priority}
+                        draggable={false}
+                        onContextMenu={(e) => e.preventDefault()}
                     />
                 </div>
             </DialogTrigger>
@@ -59,7 +61,7 @@ export default function ZoomImage({ src, alt, priority = false, className }: Zoo
                             alt={alt}
                             fill
                             className={cn(
-                                "object-contain transition-transform duration-200 ease-out",
+                                "object-contain transition-transform duration-200 ease-out selection:bg-none",
                                 zoom ? "scale-[2.5]" : "scale-100"
                             )}
                             style={{
@@ -67,6 +69,8 @@ export default function ZoomImage({ src, alt, priority = false, className }: Zoo
                             }}
                             priority
                             quality={100}
+                            draggable={false}
+                            onContextMenu={(e) => e.preventDefault()}
                         />
                     </div>
                 </div>

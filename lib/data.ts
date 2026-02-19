@@ -25,7 +25,9 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         isNew: true,
         description: 'Premium cotton oversized t-shirt with street style graphic print. Comfortable fit for all-day wear.',
         rating: 4.5,
-        reviewCount: 120
+        reviewCount: 28,
+        inStock: true,
+        popularity: 65
     },
     {
         id: '2',
@@ -42,7 +44,9 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         isNew: false,
         description: 'Cozy vintage wash hoodie perfect for winter layering.',
         rating: 4.8,
-        reviewCount: 85
+        reviewCount: 85,
+        inStock: true,
+        popularity: 88
     },
     {
         id: '3',
@@ -59,7 +63,9 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         isNew: true,
         description: 'Functional cargo joggers with multiple pockets.',
         rating: 4.2,
-        reviewCount: 45
+        reviewCount: 64,
+        inStock: false,
+        popularity: 78
     },
     {
         id: '4',
@@ -278,6 +284,42 @@ const generateMockProducts = (count: number): Product[] => {
         'Tee', 'Hoodie', 'Joggers', 'Shell', 'Parka', 'Gilet', 'Trousers', 'Jumper',
         'Cargo', 'Denim', 'Utility', 'Vest', 'Windbreaker', 'Bomber', 'Shorts'
     ];
+
+    // Women's Specific Data Pools
+    const w_collections = ['Summer 24', 'Winter Icons', 'Essentials', 'Runway Edit', 'Street Luxe'];
+    const w_dressStyles = ['A-Line', 'Bodycon', 'Maxi', 'Midi', 'Mini', 'Wrap', 'Slip'];
+    const w_patterns = ['Solid', 'Floral', 'Striped', 'Checked', 'Abstract', 'Geometric', 'Animal Print'];
+    const w_brands = ['Unique-T Studio', 'Zara', 'H&M', 'Mango', 'Urbanic', 'Vero Moda', 'Only']; // Mock Brands
+    const w_fabrics = ['Cotton', 'Polyester', 'Silk', 'Linen', 'Denim', 'Wool', 'Viscose', 'Blends'];
+    const w_fits = ['Regular', 'Slim', 'Oversized', 'Relaxed', 'Skinny', 'Loose'];
+    const w_lengths = ['Cropped', 'Regular', 'Long', 'Maxi', 'Mini', 'Midi'];
+    const w_occasions = ['Casual', 'Formal', 'Party', 'Workwear', 'Vacation', 'Loungewear'];
+    const w_waistRises = ['High Rise', 'Mid Rise', 'Low Rise'];
+    const w_sleeves = ['Sleeveless', 'Short Sleeve', 'Long Sleeve', '3/4 Sleeve', 'Cap Sleeve'];
+    const w_productTypes = ['Dress', 'Top', 'Bottom', 'Outerwear', 'Jumpsuit', 'Set'];
+
+    // Men's Specific Data Pools
+    const m_brands = ['Unique-T Studio', 'Nike', 'Adidas', 'Puma', 'Levis', 'Jack & Jones', 'US Polo Assn'];
+    const m_productTypes = ['T-Shirt', 'Shirt', 'Jeans', 'Trousers', 'Shorts', 'Jackets', 'Blazers', 'Suits'];
+    const m_fabrics = ['Cotton', 'Polyester', 'Linen', 'Denim', 'Wool', 'Blends'];
+    const m_patterns = ['Solid', 'Striped', 'Checked', 'Printed', 'Graphic', 'Colorblock'];
+    const m_necks = ['Round Neck', 'V-Neck', 'Polo', 'Mandarin', 'Hooded', 'High Neck'];
+    const m_sleeves = ['Short Sleeve', 'Long Sleeve', 'Sleeveless', 'Half Sleeve'];
+    const m_occasions = ['Casual', 'Formal', 'Sportswear', 'Party', 'Loungewear'];
+    const m_waistRises = ['Mid Rise', 'Low Rise', 'High Rise'];
+    const m_fits = ['Regular', 'Slim', 'Oversized', 'Skinny', 'Tapered', 'Relaxed'];
+
+    // Kids' Specific Data Pools
+    const k_brands = ['H&M Kids', 'Zara Kids', 'Mothercare', 'Gini & Jony', 'Allen Solly Junior', 'Gap Kids', 'United Colors of Benetton'];
+    const k_productTypes = ['T-Shirt', 'Shirt', 'Jeans', 'Trousers', 'Shorts', 'Jackets', 'Dresses', 'Skirts', 'Sets', 'Pyjamas'];
+    const k_fabrics = ['Cotton', 'Denim', 'Fleece', 'Wool', 'Blends', 'Jersey'];
+    const k_patterns = ['Cartoon', 'Animal', 'Printed', 'Solid', 'Striped', 'Polka Dot', 'Graphic'];
+    const k_necks = ['Round Neck', 'V-Neck', 'Polo', 'Hooded', 'Collared'];
+    const k_sleeves = ['Short Sleeve', 'Long Sleeve', 'Sleeveless', 'Cap Sleeve'];
+    const k_occasions = ['Playtime', 'Party', 'Casual', 'School', 'Sportswear'];
+    const k_waistRises = ['Mid Rise', 'Regular Waist', 'Elastic Waist'];
+    const k_fits = ['Regular', 'Relaxed', 'Slim', 'Loose'];
+
     const imageCollections = {
         'Men': [
             'https://images.unsplash.com/photo-1576566588028-4147f3842f27',
@@ -310,9 +352,35 @@ const generateMockProducts = (count: number): Product[] => {
         const basePrice = Math.floor(Math.random() * 8000) + 1200;
         const discount = Math.random() > 0.7 ? Math.floor(Math.random() * 40) + 10 : 0;
         const price = Math.floor(basePrice * (1 - discount / 100));
+        const inStock = Math.random() > 0.2; // 80% in stock
+        const popularity = Math.floor(Math.random() * 100);
 
         const catImages = imageCollections[category as keyof typeof imageCollections];
         const randomImgBase = catImages[Math.floor(Math.random() * catImages.length)];
+
+        // Assign Gender Specific Filters
+        const isWomen = category === 'Women';
+        const isMen = category === 'Men';
+        const isKids = category === 'Kids';
+
+        const exclusiveOnline = isWomen ? Math.random() > 0.7 : undefined;
+        const collection = isWomen ? w_collections[Math.floor(Math.random() * w_collections.length)] : undefined;
+        const dressStyle = isWomen ? w_dressStyles[Math.floor(Math.random() * w_dressStyles.length)] : undefined;
+
+        // Shared but gender-specific pools
+        const pattern = isWomen ? w_patterns[Math.floor(Math.random() * w_patterns.length)] : (isMen ? m_patterns[Math.floor(Math.random() * m_patterns.length)] : (isKids ? k_patterns[Math.floor(Math.random() * k_patterns.length)] : undefined));
+        const brand = isWomen ? w_brands[Math.floor(Math.random() * w_brands.length)] : (isMen ? m_brands[Math.floor(Math.random() * m_brands.length)] : (isKids ? k_brands[Math.floor(Math.random() * k_brands.length)] : undefined));
+        const productType = isWomen ? w_productTypes[Math.floor(Math.random() * w_productTypes.length)] : (isMen ? m_productTypes[Math.floor(Math.random() * m_productTypes.length)] : (isKids ? k_productTypes[Math.floor(Math.random() * k_productTypes.length)] : undefined));
+        const fabric = isWomen ? w_fabrics[Math.floor(Math.random() * w_fabrics.length)] : (isMen ? m_fabrics[Math.floor(Math.random() * m_fabrics.length)] : (isKids ? k_fabrics[Math.floor(Math.random() * k_fabrics.length)] : undefined));
+        const fit = isWomen ? w_fits[Math.floor(Math.random() * w_fits.length)] : (isMen ? m_fits[Math.floor(Math.random() * m_fits.length)] : (isKids ? k_fits[Math.floor(Math.random() * k_fits.length)] : undefined));
+        const occasion = isWomen ? w_occasions[Math.floor(Math.random() * w_occasions.length)] : (isMen ? m_occasions[Math.floor(Math.random() * m_occasions.length)] : (isKids ? k_occasions[Math.floor(Math.random() * k_occasions.length)] : undefined));
+        const waistRise = isWomen ? w_waistRises[Math.floor(Math.random() * w_waistRises.length)] : (isMen ? m_waistRises[Math.floor(Math.random() * m_waistRises.length)] : (isKids ? k_waistRises[Math.floor(Math.random() * k_waistRises.length)] : undefined));
+        const sleeves = isWomen ? w_sleeves[Math.floor(Math.random() * w_sleeves.length)] : (isMen ? m_sleeves[Math.floor(Math.random() * m_sleeves.length)] : (isKids ? k_sleeves[Math.floor(Math.random() * k_sleeves.length)] : undefined));
+
+        // Men & Kids specific (neck)
+        const neck = isMen ? m_necks[Math.floor(Math.random() * m_necks.length)] : (isKids ? k_necks[Math.floor(Math.random() * k_necks.length)] : undefined);
+        // Women specific (Length is mostly women, though men have length in trousers... keep for women now or share if needed. Assuming women for now as prior code)
+        const length = isWomen ? w_lengths[Math.floor(Math.random() * w_lengths.length)] : undefined;
 
         extraProducts.push({
             id: i.toString(),
@@ -330,7 +398,24 @@ const generateMockProducts = (count: number): Product[] => {
             description: `Premium ${category} apparel from our latest technical series. Crafted for performance and urban style.`,
             rating: parseFloat((Math.random() * (5 - 3.5) + 3.5).toFixed(1)),
             reviewCount: Math.floor(Math.random() * 200) + 5,
-            addedDate: new Date(Date.now() - Math.floor(Math.random() * 10) * 24 * 60 * 60 * 1000)
+            addedDate: new Date(Date.now() - Math.floor(Math.random() * 10) * 24 * 60 * 60 * 1000),
+
+            // Women's Specific Fields
+            exclusiveOnline,
+            collection,
+            dressStyle,
+            pattern,
+            brand,
+            productType,
+            fabric,
+            fit,
+            length,
+            occasion,
+            waistRise,
+            sleeves,
+            neck,
+            inStock,
+            popularity
         });
     }
     return extraProducts;

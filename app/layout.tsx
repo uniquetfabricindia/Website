@@ -12,6 +12,8 @@ import type { Metadata, Viewport } from 'next';
 const ChatAssist = dynamic(() => import("@/components/global/ChatAssist"));
 
 const FloatingParticles = dynamic(() => import("@/components/global/FloatingParticles"));
+const ReplacementStatusBanner = dynamic(() => import("@/components/global/ReplacementStatusBanner"));
+
 
 
 export const viewport: Viewport = {
@@ -75,6 +77,7 @@ export default function RootLayout({
             {children}
           </main>
           <ChatAssist />
+          <ReplacementStatusBanner />
           <Footer />
         </ClientProviders>
       </body>

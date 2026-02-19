@@ -430,30 +430,30 @@ export default function ChatAssist() {
                         animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
                         exit={{ opacity: 0, y: 100, scale: 0.8, filter: "blur(20px)" }}
                         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                        className="fixed bottom-28 right-8 z-[100] w-[380px] md:w-[450px] h-[650px] bg-white/60 backdrop-blur-[40px] rounded-[3.5rem] border border-white/60 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.4)] flex flex-col overflow-hidden"
+                        className="fixed bottom-24 right-4 md:bottom-28 md:right-8 z-[100] w-[calc(100vw-2rem)] max-w-[360px] md:max-w-[420px] h-[min(600px,calc(100vh-8rem))] bg-white/60 backdrop-blur-[40px] rounded-[2rem] border border-white/60 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.4)] flex flex-col overflow-hidden"
                     >
                         {/* Header */}
-                        <div className="p-10 bg-gradient-to-br from-slate to-slate/90 rounded-t-[3.5rem] flex items-center justify-between relative overflow-hidden group">
+                        <div className="p-5 md:p-6 bg-gradient-to-br from-slate to-slate/90 rounded-t-[2rem] flex items-center justify-between relative overflow-hidden group">
                             <div className="absolute inset-0 bg-maroon/10 translate-x-full group-hover:translate-x-0 transition-transform duration-700" />
-                            <div className="flex items-center gap-5 relative z-10">
-                                <div className="w-14 h-14 bg-gold rounded-3xl flex items-center justify-center text-maroon shadow-2xl border border-white/10 rotate-3 group-hover:rotate-6 transition-transform">
-                                    <Sparkles size={24} className="animate-pulse" />
+                            <div className="flex items-center gap-3 md:gap-4 relative z-10">
+                                <div className="w-9 h-9 md:w-11 md:h-11 bg-gold rounded-xl md:rounded-2xl flex items-center justify-center text-maroon shadow-2xl border border-white/10 rotate-3 group-hover:rotate-6 transition-transform">
+                                    <Sparkles size={16} className="md:size-20 animate-pulse" />
                                 </div>
                                 <div>
-                                    <h3 className="text-white text-xl font-black uppercase tracking-[0.15em] leading-none mb-2">Expert Assist</h3>
-                                    <div className="flex items-center gap-2">
-                                        <span className="w-2 h-2 bg-gold rounded-full animate-ping" />
-                                        <p className="text-gold/80 text-[9px] font-black uppercase tracking-[0.3em]">Expert Online</p>
+                                    <h3 className="text-white text-[13px] md:text-[15px] font-black uppercase tracking-[0.12em] leading-none mb-1 md:mb-1.5">Expert Assist</h3>
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="w-1.5 h-1.5 bg-gold rounded-full animate-ping" />
+                                        <p className="text-gold/80 text-[7px] md:text-[8px] font-black uppercase tracking-[0.2em]">Expert Online</p>
                                     </div>
                                 </div>
                             </div>
-                            <Button onClick={() => setIsOpen(false)} variant="ghost" className="text-white/40 hover:text-white hover:bg-white/10 rounded-full p-2 h-auto">
-                                <ChevronRight size={20} className="rotate-90" />
+                            <Button onClick={() => setIsOpen(false)} variant="ghost" className="text-white/40 hover:text-white hover:bg-white/10 rounded-full p-1.5 h-auto">
+                                <ChevronRight size={16} className="rotate-90" />
                             </Button>
                         </div>
 
                         {/* Messages */}
-                        <div ref={scrollRef} className="flex-1 overflow-y-auto p-10 space-y-10 scroll-smooth no-scrollbar">
+                        <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 md:p-6 space-y-4 md:space-y-6 scroll-smooth no-scrollbar">
                             {messages.map((msg, idx) => (
                                 <motion.div
                                     key={msg.id}
@@ -463,7 +463,7 @@ export default function ChatAssist() {
                                     className={cn("flex flex-col gap-4", msg.type === "user" ? "items-end" : "items-start")}
                                 >
                                     <div className={cn(
-                                        "max-w-[85%] p-6 rounded-[2rem] text-[12px] font-medium leading-relaxed uppercase tracking-[0.05em] shadow-lg border whitespace-pre-wrap",
+                                        "max-w-[85%] p-3 md:p-4 rounded-[1.2rem] md:rounded-[1.5rem] text-[10.5px] md:text-[11px] font-medium leading-relaxed uppercase tracking-[0.05em] shadow-lg border whitespace-pre-wrap",
                                         msg.type === "user"
                                             ? "bg-maroon text-cream border-maroon/20 rounded-tr-sm"
                                             : "bg-white/80 backdrop-blur-sm border-white text-slate rounded-tl-sm"
@@ -514,7 +514,7 @@ export default function ChatAssist() {
                         </div>
 
                         {/* Input & Quick Actions */}
-                        <div className="p-10 pt-0 mt-auto bg-gradient-to-t from-white/40 to-transparent">
+                        <div className="p-5 md:p-6 pt-0 mt-auto bg-gradient-to-t from-white/40 to-transparent">
 
                             {/* Quiz Options (Distinct Style) */}
                             <AnimatePresence>
@@ -523,15 +523,15 @@ export default function ChatAssist() {
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: 10 }}
-                                        className="flex flex-col gap-2 mb-4 items-end"
+                                        className="flex flex-col gap-1.5 md:gap-2 mb-3 md:mb-4 items-end"
                                     >
-                                        <p className="text-[9px] font-black text-slate/40 uppercase tracking-widest mr-1">Select Option</p>
-                                        <div className="flex flex-wrap justify-end gap-2">
+                                        <p className="text-[7.5px] md:text-[8px] font-black text-slate/40 uppercase tracking-widest mr-1">Select Option</p>
+                                        <div className="flex flex-wrap justify-end gap-1.5 md:gap-2">
                                             {quizOptions.map((opt, i) => (
                                                 <button
                                                     key={i}
                                                     onClick={() => handleSuggestionClick(opt)}
-                                                    className="px-4 py-3 bg-slate text-cream border border-slate/20 rounded-xl text-[10px] font-bold uppercase tracking-wider hover:bg-maroon hover:text-white transition-all shadow-md"
+                                                    className="px-2.5 py-1.5 md:px-3.5 md:py-2.5 bg-slate text-cream border border-slate/20 rounded-lg md:rounded-xl text-[8.5px] md:text-[9.5px] font-bold uppercase tracking-wider hover:bg-maroon hover:text-white transition-all shadow-md"
                                                 >
                                                     {opt}
                                                 </button>
@@ -548,13 +548,13 @@ export default function ChatAssist() {
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: 10 }}
-                                        className="flex flex-wrap gap-2 mb-4 justify-end"
+                                        className="flex flex-wrap gap-1.5 md:gap-2 mb-3 md:mb-4 justify-end"
                                     >
                                         {suggestions.map((sug, i) => (
                                             <button
                                                 key={i}
                                                 onClick={() => handleSuggestionClick(sug)}
-                                                className="px-3 py-1.5 bg-maroon/5 border border-maroon/10 rounded-full text-[10px] font-bold uppercase tracking-wider text-maroon hover:bg-maroon hover:text-white transition-all shadow-sm"
+                                                className="px-2 py-0.5 md:px-2.5 md:py-1 bg-maroon/5 border border-maroon/10 rounded-full text-[8.5px] md:text-[9.5px] font-bold uppercase tracking-wider text-maroon hover:bg-maroon hover:text-white transition-all shadow-sm"
                                             >
                                                 {sug}
                                             </button>
@@ -570,7 +570,7 @@ export default function ChatAssist() {
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: 10 }}
-                                        className="flex flex-col gap-3 pb-8"
+                                        className="flex flex-col gap-1.5 md:gap-2 pb-5 md:pb-6"
                                     >
                                         {QUICK_ACTIONS.map((action, i) => (
                                             <motion.button
@@ -578,18 +578,18 @@ export default function ChatAssist() {
                                                 whileHover={{ scale: 1.02, backgroundColor: "rgba(128, 0, 0, 0.05)" }}
                                                 whileTap={{ scale: 0.98 }}
                                                 onClick={() => handleQuickAction(action.query)}
-                                                className="flex items-center gap-4 px-6 py-3 bg-white/50 border border-white/60 rounded-2xl text-[10px] font-bold uppercase tracking-[0.2em] text-slate/80 hover:text-maroon hover:border-maroon/20 transition-all shadow-sm"
+                                                className="flex items-center gap-2.5 md:gap-3 px-3.5 py-2 md:px-5 md:py-2.5 bg-white/50 border border-white/60 rounded-xl md:rounded-2xl text-[8.5px] md:text-[9.5px] font-bold uppercase tracking-[0.18em] text-slate/80 hover:text-maroon hover:border-maroon/20 transition-all shadow-sm"
                                             >
-                                                <span className="text-maroon/60 group-hover:scale-110 transition-transform">{action.icon}</span>
-                                                {action.label}
-                                                <ChevronRight size={12} className="ml-auto opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
+                                                <span className="text-maroon/60 group-hover:scale-110 transition-transform shrink-0">{action.icon}</span>
+                                                <span className="truncate">{action.label}</span>
+                                                <ChevronRight size={10} className="ml-auto opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all shrink-0" />
                                             </motion.button>
                                         ))}
                                     </motion.div>
                                 )}
                             </AnimatePresence>
 
-                            <div className="relative group flex items-center gap-2">
+                            <div className="relative group flex items-center gap-1.5">
                                 <div className="relative flex-1">
                                     <Input
                                         value={input}
@@ -597,29 +597,29 @@ export default function ChatAssist() {
                                         onKeyDown={(e) => e.key === "Enter" && handleSend()}
                                         placeholder={isListening ? "Listening..." : "Inquire Archive Protocols..."}
                                         className={cn(
-                                            "h-20 pl-6 pr-20 bg-white border-2 rounded-[2.5rem] text-[12px] font-black uppercase tracking-[0.2em] shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] transition-all placeholder:text-slate/40 text-slate",
+                                            "h-12 md:h-14 pl-4 pr-12 md:pl-5 md:pr-14 bg-white border-2 rounded-[1.5rem] md:rounded-[1.8rem] text-[10.5px] md:text-[11.5px] font-black uppercase tracking-[0.12em] md:tracking-[0.15em] shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] transition-all placeholder:text-slate/40 text-slate",
                                             isListening ? "border-maroon animate-pulse" : "border-slate/5 focus-visible:ring-maroon focus-visible:border-maroon/20"
                                         )}
                                     />
                                     <button
                                         onClick={() => handleSend()}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 w-14 h-14 bg-maroon text-cream rounded-full flex items-center justify-center hover:bg-slate transition-all shadow-lg hover:shadow-maroon/20"
+                                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 md:w-11 md:h-11 bg-maroon text-cream rounded-full flex items-center justify-center hover:bg-slate transition-all shadow-lg hover:shadow-maroon/20"
                                     >
-                                        <Send size={18} />
+                                        <Send size={14} />
                                     </button>
                                 </div>
 
                                 <button
                                     onClick={handleVoiceInput}
                                     className={cn(
-                                        "w-16 h-16 rounded-full flex items-center justify-center border-2 transition-all shadow-lg",
+                                        "w-11 h-11 md:w-13 md:h-13 rounded-full flex items-center justify-center border-2 transition-all shadow-lg shrink-0",
                                         isListening ? "bg-maroon text-white border-maroon scale-110" : "bg-white text-slate border-slate/5 hover:border-maroon/20"
                                     )}
                                 >
-                                    <Mic size={20} className={cn(isListening && "animate-pulse")} />
+                                    <Mic size={14} className={cn(isListening && "animate-pulse")} />
                                 </button>
                             </div>
-                            <p className="text-center text-[9px] font-black text-slate/30 uppercase tracking-[0.5em] mt-6">
+                            <p className="text-center text-[7.5px] font-black text-slate/30 uppercase tracking-[0.4em] mt-5">
                                 ARCHIVAL SYSTEM 2.0 · UNIQUE INTEL
                             </p>
                         </div>

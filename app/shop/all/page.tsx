@@ -1,3 +1,4 @@
+"use client";
 import { MOCK_PRODUCTS } from "@/lib/data";
 import ProductCard from "@/components/shop/ProductCard";
 import { SlidersHorizontal } from "lucide-react";
@@ -22,19 +23,22 @@ export default function ShopAllPage() {
     });
 
     return (
-        <div className="min-h-screen bg-cream pt-32 pb-20">
-            <div className="container mx-auto px-6 max-w-7xl">
+        <div className="bg-[#FDFBF7] min-h-screen pt-32 pb-20 relative overflow-hidden">
+            {/* Subtle Grid Background */}
+            <div className="fixed inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
+
+            <div className="container mx-auto px-6 max-w-7xl relative z-10">
                 {/* Header */}
                 <div className="mb-16">
                     <BackButton className="mb-8" />
 
                     <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                         <div className="space-y-4">
-                            <span className="text-maroon font-black tracking-[0.6em] uppercase text-[11px] block">Complete Collection</span>
-                            <h1 className="text-5xl md:text-7xl font-body font-light uppercase text-slate tracking-tight italic">
-                                Shop <span className="text-maroon not-italic font-bold">All</span>
+                            <span className="text-maroon font-black tracking-[0.6em] uppercase text-[11px] block opacity-60">Complete Collection</span>
+                            <h1 className="text-5xl md:text-7xl font-heading font-black uppercase text-slate tracking-tighter italic leading-none">
+                                Shop <span className="text-maroon not-italic">All</span>
                             </h1>
-                            <p className="text-slate/60 text-sm uppercase tracking-widest font-medium">
+                            <p className="text-slate/40 text-[10px] uppercase tracking-[0.4em] font-black">
                                 {MOCK_PRODUCTS.length} Premium Pieces
                             </p>
                         </div>

@@ -41,9 +41,28 @@ export default function ArchivalInvoice({ order, onClose }: ArchivalInvoiceProps
             return `Rs. ${amount.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
         };
 
+        // Helper function to add watermark
+        const addWatermark = () => {
+            pdf.saveGraphicsState();
+            pdf.setGState(new (pdf as any).GState({ opacity: 0.03 }));
+            pdf.setTextColor(180, 180, 180);
+            pdf.setFontSize(60);
+            pdf.setFont("helvetica", "bold");
+
+            // Draw diagonal watermark text across the page
+            for (let i = 0; i < 5; i++) {
+                pdf.text("Unique t", 30, 60 + (i * 60), { angle: 45 });
+                pdf.text("Unique t", 120, 60 + (i * 60), { angle: 45 });
+            }
+            pdf.restoreGraphicsState();
+        };
+
         // Helper function to add header to each page
-        const addHeader = () => {
-            // Cream background
+        const addHeader = async () => {
+            // Add Watermark first so it stays in background
+            addWatermark();
+
+            // Cream background for top section
             pdf.setFillColor(cream.r, cream.g, cream.b);
             pdf.rect(0, 0, pageWidth, 50, 'F');
 
@@ -55,29 +74,43 @@ export default function ArchivalInvoice({ order, onClose }: ArchivalInvoiceProps
             pdf.setFillColor(gold.r, gold.g, gold.b);
             pdf.rect(0, 8, pageWidth, 2, 'F');
 
-            // Brand name in maroon
+            // Logo Integration at top center
+            try {
+                const logoUrl = '/logo/logo.png';
+                const img = new Image();
+                img.src = logoUrl;
+                await new Promise((resolve) => {
+                    img.onload = resolve;
+                    img.onerror = resolve; // Continue even if logo fails
+                });
+                if (img.complete && img.naturalWidth > 0) {
+                    const logoWidth = 65; // Significantly increased size
+                    const logoHeight = (img.naturalHeight / img.naturalWidth) * logoWidth;
+                    pdf.addImage(img, 'PNG', (pageWidth - logoWidth) / 2, 10, logoWidth, logoHeight);
+                }
+            } catch (e) {
+                console.error("Logo failed to load", e);
+            }
+
+            // Invoice details at left/right edges below the header block
             pdf.setTextColor(maroon.r, maroon.g, maroon.b);
-            pdf.setFontSize(32);
+            pdf.setFontSize(14);
             pdf.setFont("helvetica", "bold");
-            pdf.text("UNIQUE T.", margin, 28);
+            pdf.text("INVOICE", margin, 60);
 
-            // Tagline in gold
             pdf.setTextColor(gold.r, gold.g, gold.b);
-            pdf.setFontSize(9);
-            pdf.setFont("helvetica", "normal");
-            pdf.text("Premium Streetwear Collection", margin, 38);
+            pdf.setFontSize(10);
+            pdf.text(`#${order.id}`, margin, 66);
 
-            // Invoice label in maroon
             pdf.setTextColor(maroon.r, maroon.g, maroon.b);
-            pdf.setFontSize(18);
-            pdf.setFont("helvetica", "bold");
-            pdf.text("INVOICE", pageWidth - margin - 40, 28);
+            pdf.setFontSize(10);
+            pdf.text("DATE", pageWidth - margin - 20, 60, { align: 'right' });
 
-            // Order ID in gold
-            pdf.setTextColor(gold.r, gold.g, gold.b);
-            pdf.setFontSize(11);
-            pdf.setFont("helvetica", "bold");
-            pdf.text(`#${order.id}`, pageWidth - margin - 40, 38);
+            pdf.setTextColor(darkText.r, darkText.g, darkText.b);
+            const dateText = new Date(order.date).toLocaleDateString('en-IN', {
+                day: '2-digit', month: 'short', year: 'numeric'
+            });
+            pdf.text(dateText, pageWidth - margin, 66, { align: 'right' });
         };
 
         // Helper function to add footer
@@ -89,30 +122,31 @@ export default function ArchivalInvoice({ order, onClose }: ArchivalInvoiceProps
             pdf.setLineWidth(0.5);
             pdf.line(margin, footerY - 5, pageWidth - margin, footerY - 5);
 
-            pdf.setFontSize(8);
+            pdf.setFontSize(10); // Bigger brand name in footer
             pdf.setTextColor(maroon.r, maroon.g, maroon.b);
-            const footer1 = "UNIQUE T. - Premium Streetwear Collection";
+            const footer1 = "Unique t";
             const footer1Width = pdf.getTextWidth(footer1);
             pdf.text(footer1, (pageWidth - footer1Width) / 2, footerY);
 
             pdf.setTextColor(gold.r, gold.g, gold.b);
-            const footer2 = "For inquiries: support@uniquet.com";
+            pdf.setFontSize(8);
+            const footer2 = "support@uniquet.com | www.uniquet.com";
             const footer2Width = pdf.getTextWidth(footer2);
             pdf.text(footer2, (pageWidth - footer2Width) / 2, footerY + 5);
 
             // Page number in maroon
             pdf.setTextColor(maroon.r, maroon.g, maroon.b);
             pdf.setFontSize(8);
-            pdf.text(`Page ${pageNum}`, pageWidth - margin, footerY);
+            pdf.text(`Page ${pageNum}`, pageWidth - margin, footerY, { align: 'right' });
         };
 
         let currentPage = 1;
 
         // ===== FIRST PAGE - HEADER =====
-        addHeader();
+        await addHeader();
 
         // ===== CUSTOMER & ORDER INFO =====
-        let yPos = 65;
+        let yPos = 85;
 
         // Customer section
         pdf.setTextColor(maroon.r, maroon.g, maroon.b);
@@ -159,7 +193,7 @@ export default function ArchivalInvoice({ order, onClose }: ArchivalInvoiceProps
         pdf.text(order.paymentStatus, rightColX, yPos + 34);
 
         // ===== ITEMS TABLE =====
-        yPos = 115;
+        yPos = 135;
 
         const colItem = margin + 5;
         const colSize = margin + 85;
@@ -208,8 +242,8 @@ export default function ArchivalInvoice({ order, onClose }: ArchivalInvoiceProps
                 addFooter(currentPage);
                 pdf.addPage();
                 currentPage++;
-                addHeader();
-                yPos = 65;
+                await addHeader();
+                yPos = 85;
                 yPos = addTableHeader(yPos);
                 rowCount = 0;
             }
@@ -256,8 +290,8 @@ export default function ArchivalInvoice({ order, onClose }: ArchivalInvoiceProps
             addFooter(currentPage);
             pdf.addPage();
             currentPage++;
-            addHeader();
-            yPos = 65;
+            await addHeader();
+            yPos = 85;
         }
 
         const totalsX = pageWidth - margin - 70;

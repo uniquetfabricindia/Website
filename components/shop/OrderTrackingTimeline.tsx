@@ -9,7 +9,10 @@ import {
     Package,
     Truck,
     Home,
-    CheckCheck
+    CheckCheck,
+    XCircle,
+    RotateCcw,
+    Undo2
 } from "lucide-react";
 
 interface OrderTrackingTimelineProps {
@@ -35,7 +38,11 @@ const STATUS_ICONS = {
     'Packed': Package,
     'Shipped': Truck,
     'Out for Delivery': Home,
-    'Delivered': CheckCheck
+    'Delivered': CheckCheck,
+    'Cancelled': XCircle,
+    'Refunded': Undo2,
+    'Returned': RotateCcw,
+    'Replaced': RefreshCw
 };
 
 const STATUS_SHORT_NAMES = {
@@ -45,7 +52,11 @@ const STATUS_SHORT_NAMES = {
     'Packed': 'Packed',
     'Shipped': 'Shipped',
     'Out for Delivery': 'Out',
-    'Delivered': 'Delivered'
+    'Delivered': 'Delivered',
+    'Cancelled': 'Cancelled',
+    'Refunded': 'Refunded',
+    'Returned': 'Returned',
+    'Replaced': 'Replaced'
 };
 
 export default function OrderTrackingTimeline({
@@ -104,11 +115,11 @@ export default function OrderTrackingTimeline({
     };
 
     return (
-        <div className="w-full py-8">
+        <div className="w-full py-4">
             {/* Expected Delivery Section */}
-            <div className="text-center mb-12">
+            <div className="text-center mb-6">
                 <p className="text-[10px] text-slate/40 font-black uppercase tracking-[0.2em] mb-2">Expected Delivery</p>
-                <h3 className="text-3xl font-black text-slate uppercase tracking-tight">
+                <h3 className="text-2xl font-black text-slate uppercase tracking-tight">
                     {formatExpectedDate(expectedDeliveryDate)}
                 </h3>
             </div>

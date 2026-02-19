@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, Sparkles } from "lucide-react";
 
 interface FilterSidebarProps {
   category: string;
@@ -24,6 +24,37 @@ interface FilterSidebarProps {
   minRating: number;
   setMinRating: (val: number) => void;
   onReset: () => void;
+  // Women's Specific Props
+  exclusiveOnline?: boolean;
+  setExclusiveOnline?: (val: boolean) => void;
+  selectedCollections?: string[];
+  setSelectedCollections?: (val: string[] | ((prev: string[]) => string[])) => void;
+  selectedDressStyles?: string[];
+  setSelectedDressStyles?: (val: string[] | ((prev: string[]) => string[])) => void;
+  selectedPatterns?: string[];
+  setSelectedPatterns?: (val: string[] | ((prev: string[]) => string[])) => void;
+  selectedBrands?: string[];
+  setSelectedBrands?: (val: string[] | ((prev: string[]) => string[])) => void;
+  selectedProductTypes?: string[];
+  setSelectedProductTypes?: (val: string[] | ((prev: string[]) => string[])) => void;
+  selectedFabrics?: string[];
+  setSelectedFabrics?: (val: string[] | ((prev: string[]) => string[])) => void;
+  selectedFits?: string[];
+  setSelectedFits?: (val: string[] | ((prev: string[]) => string[])) => void;
+  selectedLengths?: string[];
+  setSelectedLengths?: (val: string[] | ((prev: string[]) => string[])) => void;
+  selectedOccasions?: string[];
+  setSelectedOccasions?: (val: string[] | ((prev: string[]) => string[])) => void;
+  selectedWaistRises?: string[];
+  setSelectedWaistRises?: (val: string[] | ((prev: string[]) => string[])) => void;
+  selectedSleeves?: string[];
+  setSelectedSleeves?: (val: string[] | ((prev: string[]) => string[])) => void;
+  // Men's Specific Props
+  selectedNecks?: string[];
+  setSelectedNecks?: (val: string[] | ((prev: string[]) => string[])) => void;
+  // Availability
+  selectedAvailability?: string[];
+  setSelectedAvailability?: (val: string[] | ((prev: string[]) => string[])) => void;
 }
 
 const CATEGORY_MAP: Record<string, string[]> = {
@@ -42,7 +73,24 @@ export default function FilterSidebar({
   selectedColors, setSelectedColors,
   selectedSubCats, setSelectedSubCats,
   minRating, setMinRating,
-  onReset
+  onReset,
+  // Women's Props
+  exclusiveOnline, setExclusiveOnline,
+  selectedCollections, setSelectedCollections,
+  selectedDressStyles, setSelectedDressStyles,
+  selectedPatterns, setSelectedPatterns,
+  selectedBrands, setSelectedBrands,
+  selectedProductTypes, setSelectedProductTypes,
+  selectedFabrics, setSelectedFabrics,
+  selectedFits, setSelectedFits,
+  selectedLengths, setSelectedLengths,
+  selectedOccasions, setSelectedOccasions,
+  selectedWaistRises, setSelectedWaistRises,
+  selectedSleeves, setSelectedSleeves,
+  // Men's Props
+  selectedNecks, setSelectedNecks,
+  // Availability
+  selectedAvailability, setSelectedAvailability
 }: FilterSidebarProps) {
 
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -52,6 +100,9 @@ export default function FilterSidebar({
   const TRENDING_KEYWORDS = ["Oversized Tee", "Graphic Hoodie", "Noir Denim", "Signature Maroon", "Cargo Shell", "Vintage Black"];
 
   const subCats = CATEGORY_MAP[category.toLowerCase()] || CATEGORY_MAP.all;
+  const isWomen = category.toLowerCase() === 'women';
+  const isMen = category.toLowerCase() === 'men';
+  const isKids = category.toLowerCase() === 'kids';
 
   // Category Intent Detection for Sidebar Search
   const getCurationHelp = () => {
@@ -79,7 +130,31 @@ export default function FilterSidebar({
 
   const { filteredKeywords, directHits, targetCategory } = getCurationHelp();
 
-  const toggleItem = (list: string[], setList: (val: string[] | ((prev: string[]) => string[])) => void, item: string) => {
+  // Men's Specific Options
+  const m_brands = ['Unique-T Studio', 'Nike', 'Adidas', 'Puma', 'Levis', 'Jack & Jones', 'US Polo Assn'];
+  const m_productTypes = ['T-Shirt', 'Shirt', 'Jeans', 'Trousers', 'Shorts', 'Jackets', 'Blazers', 'Suits'];
+  const m_fabrics = ['Cotton', 'Polyester', 'Linen', 'Denim', 'Wool', 'Blends'];
+  const m_patterns = ['Solid', 'Striped', 'Checked', 'Printed', 'Graphic', 'Colorblock'];
+  const m_necks = ['Round Neck', 'V-Neck', 'Polo', 'Mandarin', 'Hooded', 'High Neck'];
+  const m_sleeves = ['Short Sleeve', 'Long Sleeve', 'Sleeveless', 'Half Sleeve'];
+  const m_occasions = ['Casual', 'Formal', 'Sportswear', 'Party', 'Loungewear'];
+  const m_waistRises = ['Mid Rise', 'Low Rise', 'High Rise'];
+  const m_fits = ['Regular', 'Slim', 'Oversized', 'Skinny', 'Tapered', 'Relaxed'];
+
+  // Kids' Specific Options
+  const k_brands = ['H&M Kids', 'Zara Kids', 'Mothercare', 'Gini & Jony', 'Allen Solly Junior', 'Gap Kids', 'United Colors of Benetton'];
+  const k_productTypes = ['T-Shirt', 'Shirt', 'Jeans', 'Trousers', 'Shorts', 'Jackets', 'Dresses', 'Skirts', 'Sets', 'Pyjamas'];
+  const k_fabrics = ['Cotton', 'Denim', 'Fleece', 'Wool', 'Blends', 'Jersey'];
+  const k_patterns = ['Cartoon', 'Animal', 'Printed', 'Solid', 'Striped', 'Polka Dot', 'Graphic'];
+  const k_necks = ['Round Neck', 'V-Neck', 'Polo', 'Hooded', 'Collared'];
+  const k_sleeves = ['Short Sleeve', 'Long Sleeve', 'Sleeveless', 'Cap Sleeve'];
+  const k_occasions = ['Playtime', 'Party', 'Casual', 'School', 'Sportswear'];
+  const k_waistRises = ['Mid Rise', 'Regular Waist', 'Elastic Waist'];
+  const k_fits = ['Regular', 'Relaxed', 'Slim', 'Loose'];
+
+  // Helper for toggle
+  const toggleItem = (list: string[] | undefined, setList: ((val: string[] | ((prev: string[]) => string[])) => void) | undefined, item: string) => {
+    if (!list || !setList) return;
     if (list.includes(item)) {
       setList((prev: string[]) => prev.filter(i => i !== item));
     } else {
@@ -90,79 +165,98 @@ export default function FilterSidebar({
   // Calculate product counts for filters
   const { MOCK_PRODUCTS } = require("@/lib/data");
 
-  const getSubCategoryCount = (subCat: string) => {
+  const getCount = (field: string, value: any) => {
     return MOCK_PRODUCTS.filter((p: any) => {
-      const categoryMatch = category === 'all' || category === 'new-arrivals'
-        ? true
-        : p.category.toLowerCase() === category.toLowerCase();
-      return categoryMatch && p.name.includes(subCat);
+      const categoryMatch = category === 'all' || category === 'new-arrivals' ? true : p.category.toLowerCase() === category.toLowerCase();
+
+      // Special handling for Availability
+      if (field === 'inStock') {
+        const matchesAvailability = (value === 'In Stock' && p.inStock) || (value === 'Out of Stock' && !p.inStock);
+        return categoryMatch && matchesAvailability;
+      }
+
+      // Basic check if field exists and matches
+      // For arrays (like colors, sizes) use includes
+      // For primitives use ===
+      if (Array.isArray(p[field])) {
+        return categoryMatch && p[field].includes(value);
+      }
+      return categoryMatch && p[field] === value;
     }).length;
   };
 
-  const getSizeCount = (size: string) => {
-    return MOCK_PRODUCTS.filter((p: any) => {
-      const categoryMatch = category === 'all' || category === 'new-arrivals'
-        ? true
-        : p.category.toLowerCase() === category.toLowerCase();
-      return categoryMatch && p.sizes.includes(size);
-    }).length;
-  };
+  const getSubCategoryCount = (subCat: string) => getCount('name', subCat); // Loose match on name for now as per original
+  const getSizeCount = (size: string) => getCount('sizes', size);
+  const getColorCount = (colorHex: string) => getCount('colors', colorHex);
+  const getRatingCount = (minStar: number) => MOCK_PRODUCTS.filter((p: any) => (category === 'all' || category === 'new-arrivals' ? true : p.category.toLowerCase() === category.toLowerCase()) && p.rating >= minStar).length;
 
-  const getColorCount = (colorHex: string) => {
-    return MOCK_PRODUCTS.filter((p: any) => {
-      const categoryMatch = category === 'all' || category === 'new-arrivals'
-        ? true
-        : p.category.toLowerCase() === category.toLowerCase();
-      return categoryMatch && p.colors.includes(colorHex);
-    }).length;
-  };
 
-  const getRatingCount = (minStar: number) => {
-    return MOCK_PRODUCTS.filter((p: any) => {
-      const categoryMatch = category === 'all' || category === 'new-arrivals'
-        ? true
-        : p.category.toLowerCase() === category.toLowerCase();
-      return categoryMatch && p.rating >= minStar;
-    }).length;
-  };
+  // Checkbox Group Component for cleaner code
+  const FilterGroup = ({ title, options, selected, setSelected, fieldName }: { title: string, options: string[], selected?: string[], setSelected?: (val: any) => void, fieldName: string }) => (
+    <AccordionItem value={fieldName} className="border-b border-white/10 last:border-0 py-2">
+      <AccordionTrigger className="text-slate hover:text-maroon hover:no-underline text-[12px] uppercase tracking-[0.3em] font-black py-6 transition-all">{title}</AccordionTrigger>
+      <AccordionContent className="pt-2 pb-6">
+        <div className="space-y-4">
+          {options.map(opt => (
+            <div key={opt} className="flex items-center space-x-5 group/item">
+              <Checkbox
+                id={`${fieldName}-${opt}`}
+                checked={selected?.includes(opt)}
+                onCheckedChange={() => toggleItem(selected, setSelected, opt)}
+                className="border-slate/20 data-[state=checked]:bg-maroon data-[state=checked]:border-maroon rounded-md w-5 h-5 transition-all group-hover/item:border-maroon/40"
+              />
+              <Label htmlFor={`${fieldName}-${opt}`} className="text-[11px] uppercase tracking-widest font-black cursor-pointer text-slate/40 group-hover/item:text-slate transition-colors flex items-center justify-between flex-1">
+                {opt} <span className="text-slate/20 text-[10px] tabular-nums">[{getCount(fieldName, opt)}]</span>
+              </Label>
+            </div>
+          ))}
+        </div>
+      </AccordionContent>
+    </AccordionItem>
+  );
 
   return (
-    <div className="w-full bg-white rounded-[2.5rem] border border-slate/5 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.05)] sticky top-32 max-h-[75vh] flex flex-col overflow-hidden z-[90]">
+    <div className="w-full bg-white/40 backdrop-blur-2xl border border-white/60 shadow-[0_40px_100px_rgba(0,0,0,0.08)] sticky top-32 max-h-[80vh] flex flex-col overflow-hidden z-[90] rounded-[2.5rem] transition-all duration-700">
       {/* Fixed Header */}
-      <div className="p-10 pb-6 border-b border-slate/5 relative z-20 bg-white">
-        <div className="flex justify-between items-center">
-          <div>
-            <span className="text-maroon font-black tracking-[0.5em] uppercase text-[9px] mb-2 block">Curation</span>
-            <h3 className="font-body font-light text-xl text-slate uppercase tracking-widest">Filters</h3>
+      <div className="p-8 pb-8 border-b border-white/20 relative z-20">
+        <div className="flex justify-between items-start gap-4">
+          <div className="flex-1 min-w-0">
+            <span className="text-maroon font-black tracking-[0.6em] uppercase text-[9px] mb-3 block truncate">Archive Filter</span>
+            <h3 className="font-heading font-black text-3xl text-slate uppercase tracking-tighter italic leading-none">
+              Curation <span className="text-maroon not-italic">Logic</span>
+            </h3>
           </div>
           <button
             onClick={onReset}
-            className="flex items-center gap-2 text-[9px] text-slate/40 hover:text-maroon transition-colors uppercase tracking-[0.2em] font-black group"
+            className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full border border-slate/10 hover:border-maroon/20 hover:bg-white/50 text-slate/60 hover:text-maroon transition-all duration-500 group"
+            title="Reset All"
           >
-            <RotateCcw size={11} className="group-hover:-rotate-180 transition-transform duration-500" />
-            Reset
+            <RotateCcw size={14} className="group-hover:-rotate-180 transition-transform duration-700" />
           </button>
         </div>
       </div>
 
+
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto px-10 pb-10 scrollbar-thin scrollbar-thumb-slate/10 scrollbar-track-transparent relative z-10">
-        {/* Search Input - Architectural Style */}
+        {/* Search Input */}
         <div
-          className="py-8 border-b border-slate/5 mb-4 group relative z-[50]"
+          className="py-10 border-b border-white/10 mb-6 group relative z-[50]"
           onFocus={() => setShowSuggestions(true)}
           onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
         >
-          <span className="text-[9px] uppercase tracking-[0.4em] font-black text-maroon mb-4 block">Identify Piece</span>
+          <span className="text-[10px] uppercase tracking-[0.5em] font-black text-maroon mb-6 block">Identify Archetype</span>
           <div className="relative">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search Archive..."
-              className="w-full bg-transparent border-none border-b border-slate/10 py-3 text-[11px] uppercase tracking-[0.2em] font-bold text-slate placeholder:text-slate/20 focus:outline-none focus:border-maroon transition-all duration-500 rounded-none h-auto"
+              placeholder="Query the Archive..."
+              className="w-full bg-white/40 border-2 border-slate/5 py-4 px-6 text-[11px] uppercase tracking-[0.3em] font-black text-slate placeholder:text-slate/20 focus:outline-none focus:border-maroon/20 focus:bg-white/80 transition-all duration-700 rounded-2xl h-auto shadow-inner"
             />
-            <div className="absolute bottom-0 left-0 w-0 h-[1px] bg-maroon group-focus-within:w-full transition-all duration-500" />
+            <div className="absolute top-1/2 right-6 -translate-y-1/2 opacity-20 group-focus-within:opacity-100 group-focus-within:text-maroon transition-all duration-500">
+              <Sparkles size={16} />
+            </div>
           </div>
 
           {/* Suggestions Tooltip - Enhanced with Previews */}
@@ -209,7 +303,37 @@ export default function FilterSidebar({
           )}
         </div>
 
-        <Accordion type="multiple" defaultValue={["category", "price", "discount", "size", "color", "rating"]} className="space-y-4">
+        <Accordion type="multiple" defaultValue={["category", "price", "discount", "size", "color", "rating", "exclusive"]} className="space-y-4">
+
+          {/* WOMEN'S EXCLUSIVE: Exclusive Online */}
+          {isWomen && (
+            <div className="py-4 border-b border-slate/5">
+              <div className="flex items-center space-x-4 group">
+                <Checkbox
+                  id="exclusive-online"
+                  checked={exclusiveOnline}
+                  onCheckedChange={(checked) => setExclusiveOnline?.(checked as boolean)}
+                  className="border-slate/10 data-[state=checked]:bg-maroon data-[state=checked]:border-maroon rounded-sm w-4 h-4"
+                />
+                <Label htmlFor="exclusive-online" className="text-[11px] uppercase tracking-widest font-bold cursor-pointer text-slate group-hover:text-maroon transition-colors">
+                  Exclusive Online
+                </Label>
+              </div>
+            </div>
+          )}
+
+          {/* WOMEN'S FILTERS */}
+          {isWomen && (
+            <>
+              <FilterGroup title="Collections" fieldName="collection" options={['Summer 24', 'Winter Icons', 'Essentials', 'Runway Edit', 'Street Luxe']} selected={selectedCollections} setSelected={setSelectedCollections} />
+              <FilterGroup title="Dress Style" fieldName="dressStyle" options={['A-Line', 'Bodycon', 'Maxi', 'Midi', 'Mini', 'Wrap', 'Slip']} selected={selectedDressStyles} setSelected={setSelectedDressStyles} />
+              <FilterGroup title="Pattern" fieldName="pattern" options={['Solid', 'Floral', 'Striped', 'Checked', 'Abstract', 'Geometric', 'Animal Print']} selected={selectedPatterns} setSelected={setSelectedPatterns} />
+              <FilterGroup title="Brand" fieldName="brand" options={['Unique-T Studio', 'Zara', 'H&M', 'Mango', 'Urbanic', 'Vero Moda', 'Only']} selected={selectedBrands} setSelected={setSelectedBrands} />
+              <FilterGroup title="Product Type" fieldName="productType" options={['Dress', 'Top', 'Bottom', 'Outerwear', 'Jumpsuit', 'Set']} selected={selectedProductTypes} setSelected={setSelectedProductTypes} />
+            </>
+          )}
+
+
           <AccordionItem value="category" className="border-none">
             <AccordionTrigger className="text-slate hover:text-maroon hover:no-underline text-[11px] uppercase tracking-[0.3em] font-bold py-4">Type</AccordionTrigger>
             <AccordionContent className="pt-2">
@@ -223,7 +347,7 @@ export default function FilterSidebar({
                       className="border-slate/10 data-[state=checked]:bg-maroon data-[state=checked]:border-maroon rounded-sm w-4 h-4"
                     />
                     <Label htmlFor={cat} className="text-[11px] uppercase tracking-widest font-medium cursor-pointer text-slate/50 group-hover:text-slate transition-colors flex items-center gap-2">
-                      {cat} <span className="text-slate/30 text-[10px]">({getSubCategoryCount(cat)})</span>
+                      {cat} <span className="text-slate/30 text-[10px]">({getCount('name', cat)})</span>
                     </Label>
                   </div>
                 ))}
@@ -239,39 +363,83 @@ export default function FilterSidebar({
             </AccordionContent>
           </AccordionItem>
 
+          {/* MORE WOMEN'S FILTERS */}
+          {isWomen && (
+            <>
+              <FilterGroup title="Fabric" fieldName="fabric" options={['Cotton', 'Polyester', 'Silk', 'Linen', 'Denim', 'Wool', 'Viscose', 'Blends']} selected={selectedFabrics} setSelected={setSelectedFabrics} />
+              <FilterGroup title="Fit" fieldName="fit" options={['Regular', 'Slim', 'Oversized', 'Relaxed', 'Skinny', 'Loose']} selected={selectedFits} setSelected={setSelectedFits} />
+              <FilterGroup title="Length" fieldName="length" options={['Cropped', 'Regular', 'Long', 'Maxi', 'Mini', 'Midi']} selected={selectedLengths} setSelected={setSelectedLengths} />
+              <FilterGroup title="Occasion" fieldName="occasion" options={['Casual', 'Formal', 'Party', 'Workwear', 'Vacation', 'Loungewear']} selected={selectedOccasions} setSelected={setSelectedOccasions} />
+              <FilterGroup title="Waist Rise" fieldName="waistRise" options={['High Rise', 'Mid Rise', 'Low Rise']} selected={selectedWaistRises} setSelected={setSelectedWaistRises} />
+              <FilterGroup title="Sleeves" fieldName="sleeves" options={['Sleeveless', 'Short Sleeve', 'Long Sleeve', '3/4 Sleeve', 'Cap Sleeve']} selected={selectedSleeves} setSelected={setSelectedSleeves} />
+            </>
+          )}
+
+          {/* MEN'S FILTERS */}
+          {isMen && (
+            <>
+              <FilterGroup title="Product Type" fieldName="productType" options={m_productTypes} selected={selectedProductTypes} setSelected={setSelectedProductTypes} />
+              <FilterGroup title="Fabric" fieldName="fabric" options={m_fabrics} selected={selectedFabrics} setSelected={setSelectedFabrics} />
+              <FilterGroup title="Pattern" fieldName="pattern" options={m_patterns} selected={selectedPatterns} setSelected={setSelectedPatterns} />
+              <FilterGroup title="Neck" fieldName="neck" options={m_necks} selected={selectedNecks} setSelected={setSelectedNecks} />
+              <FilterGroup title="Sleeves" fieldName="sleeves" options={m_sleeves} selected={selectedSleeves} setSelected={setSelectedSleeves} />
+              <FilterGroup title="Occasion" fieldName="occasion" options={m_occasions} selected={selectedOccasions} setSelected={setSelectedOccasions} />
+              <FilterGroup title="Waist Rise" fieldName="waistRise" options={m_waistRises} selected={selectedWaistRises} setSelected={setSelectedWaistRises} />
+              <FilterGroup title="Fit" fieldName="fit" options={m_fits} selected={selectedFits} setSelected={setSelectedFits} />
+            </>
+          )}
+
+          {/* KIDS' FILTERS */}
+          {isKids && (
+            <>
+              <FilterGroup title="Product Type" fieldName="productType" options={k_productTypes} selected={selectedProductTypes} setSelected={setSelectedProductTypes} />
+              <FilterGroup title="Fabric" fieldName="fabric" options={k_fabrics} selected={selectedFabrics} setSelected={setSelectedFabrics} />
+              <FilterGroup title="Pattern" fieldName="pattern" options={k_patterns} selected={selectedPatterns} setSelected={setSelectedPatterns} />
+              <FilterGroup title="Neck" fieldName="neck" options={k_necks} selected={selectedNecks} setSelected={setSelectedNecks} />
+              <FilterGroup title="Sleeves" fieldName="sleeves" options={k_sleeves} selected={selectedSleeves} setSelected={setSelectedSleeves} />
+              <FilterGroup title="Occasion" fieldName="occasion" options={k_occasions} selected={selectedOccasions} setSelected={setSelectedOccasions} />
+              <FilterGroup title="Waist Rise" fieldName="waistRise" options={k_waistRises} selected={selectedWaistRises} setSelected={setSelectedWaistRises} />
+              <FilterGroup title="Fit" fieldName="fit" options={k_fits} selected={selectedFits} setSelected={setSelectedFits} />
+            </>
+          )}
+
+          {/* Availability Filter */}
+          <FilterGroup title="Availability" fieldName="inStock" options={['In Stock', 'Out of Stock']} selected={selectedAvailability} setSelected={setSelectedAvailability} />
+
           {/* Price Filter */}
-          <AccordionItem value="price" className="border-none">
-            <AccordionTrigger className="text-slate hover:text-[#B22222] hover:no-underline text-[12px] uppercase tracking-[0.2em] font-black py-4">Price</AccordionTrigger>
-            <AccordionContent className="pt-2">
+          <AccordionItem value="price" className="border-b border-white/10 py-2">
+            <AccordionTrigger className="text-slate hover:text-maroon hover:no-underline text-[12px] uppercase tracking-[0.3em] font-black py-6 transition-all">Value Range</AccordionTrigger>
+            <AccordionContent className="pt-2 pb-6">
               <div className="px-1">
                 <Slider
                   max={15000}
                   step={100}
                   value={priceRange}
                   onValueChange={setPriceRange}
-                  className="mb-4"
+                  className="mb-6 opacity-80"
                 />
-                <div className="flex justify-start">
-                  <span className="text-sm font-black text-slate tracking-tight">₹{priceRange[0].toLocaleString()} - ₹{priceRange[1].toLocaleString()}</span>
+                <div className="flex justify-between items-center bg-white/40 p-3 rounded-xl border border-white/60">
+                  <span className="text-[10px] font-black text-slate tracking-[0.2em] uppercase italic opacity-40">Min ₹{priceRange[0].toLocaleString()}</span>
+                  <span className="text-[11px] font-black text-maroon tracking-tighter italic">₹{priceRange[1].toLocaleString()}</span>
                 </div>
               </div>
             </AccordionContent>
           </AccordionItem>
 
           {/* Discount Filter */}
-          <AccordionItem value="discount" className="border-none">
-            <AccordionTrigger className="text-slate hover:text-[#B22222] hover:no-underline text-[12px] uppercase tracking-[0.2em] font-black py-4">Reduction</AccordionTrigger>
-            <AccordionContent className="pt-2">
+          <AccordionItem value="discount" className="border-b border-white/10 py-2">
+            <AccordionTrigger className="text-slate hover:text-maroon hover:no-underline text-[12px] uppercase tracking-[0.3em] font-black py-6 transition-all">Reduction Logic</AccordionTrigger>
+            <AccordionContent className="pt-2 pb-6">
               <div className="px-1">
                 <Slider
                   max={80}
                   step={5}
                   value={discountRange}
                   onValueChange={setDiscountRange}
-                  className="mb-4"
+                  className="mb-6 opacity-80"
                 />
                 <div className="flex justify-start">
-                  <span className="text-sm font-black text-slate tracking-tight">{discountRange[0]}% - {discountRange[1]}% OFF</span>
+                  <span className="text-[11px] font-black text-maroon tracking-tighter italic uppercase">{discountRange[0]}% — {discountRange[1]}% Reduction</span>
                 </div>
               </div>
             </AccordionContent>
@@ -300,10 +468,10 @@ export default function FilterSidebar({
           </AccordionItem>
 
           {/* Size Filter */}
-          <AccordionItem value="size" className="border-none">
-            <AccordionTrigger className="text-slate hover:text-maroon hover:no-underline text-[11px] uppercase tracking-[0.3em] font-bold py-4">Size</AccordionTrigger>
-            <AccordionContent className="pt-2">
-              <div className="grid grid-cols-3 gap-3">
+          <AccordionItem value="size" className="border-b border-white/10 py-2">
+            <AccordionTrigger className="text-slate hover:text-maroon hover:no-underline text-[12px] uppercase tracking-[0.3em] font-black py-6 transition-all">Dimension Archetype</AccordionTrigger>
+            <AccordionContent className="pt-2 pb-6">
+              <div className="grid grid-cols-4 gap-2">
                 {['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'Free'].map((size) => (
                   <div key={size} className="flex items-center justify-center">
                     <Checkbox
@@ -315,14 +483,13 @@ export default function FilterSidebar({
                     <Label
                       htmlFor={`size-${size}`}
                       className={cn(
-                        "w-full py-4 flex flex-col items-center justify-center border border-slate/5 rounded-xl cursor-pointer hover:bg-slate/5 transition-all",
-                        selectedSizes.includes(size) ? "bg-slate text-cream border-slate" : "text-slate/40"
+                        "w-full aspect-square flex flex-col items-center justify-center border-2 rounded-xl cursor-pointer transition-all duration-500",
+                        selectedSizes.includes(size)
+                          ? "bg-maroon text-cream border-maroon shadow-lg scale-110 z-10"
+                          : "border-slate/5 bg-white/20 text-slate/40 hover:border-maroon/20 hover:text-maroon"
                       )}
                     >
-                      <span className="text-[10px] font-bold uppercase tracking-widest">{size}</span>
-                      <span className={cn("text-[8px] mt-0.5", selectedSizes.includes(size) ? "text-cream/60" : "text-slate/30")}>
-                        ({getSizeCount(size)})
-                      </span>
+                      <span className="text-[10px] font-black uppercase tracking-widest">{size}</span>
                     </Label>
                   </div>
                 ))}
@@ -416,6 +583,6 @@ export default function FilterSidebar({
           </AccordionItem>
         </Accordion>
       </div>
-    </div>
+    </div >
   );
 }

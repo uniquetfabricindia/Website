@@ -2,6 +2,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useLanguageStore } from "@/store/useLanguageStore";
 import { useOrderStore, Order } from "@/store/useOrderStore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,22 +14,22 @@ import {
     CheckCircle2, ChevronRight, Zap,
     ArrowLeft, LogOut, X, Shield, Fingerprint,
     Box, Loader2, Lock, KeyRound, Sparkles,
-    RefreshCcw, ArrowRight
+    RefreshCcw, ArrowRight, CreditCard, Smartphone,
+    Banknote, XCircle, Clock, RefreshCw, ShoppingBag
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import OrderActionModals from "@/components/shop/OrderActionModals";
 import Image from "next/image";
-import ArchivalInvoice from "@/components/shop/ArchivalInvoice";
-import OrderTrackingTimeline from "@/components/shop/OrderTrackingTimeline";
-import ProfileSkeleton from "@/components/profile/ProfileSkeleton";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { LoginContent } from "@/app/(auth)/login/page";
 import { SignupContent } from "@/app/(auth)/signup/page";
-import { useLanguageStore } from "@/store/useLanguageStore";
-import OTPInput from "@/components/ui/otp-input";
+import ProfileSkeleton from "@/components/profile/ProfileSkeleton";
 import { useChatStore } from "@/store/useChatStore";
-
-import LocationPickerWrapper from "@/components/profile/LocationPickerWrapper";
 import { BackButton } from "@/components/global/BackButton";
+import LocationPickerWrapper from "@/components/profile/LocationPickerWrapper";
+import OrderTrackingTimeline from "@/components/shop/OrderTrackingTimeline";
+import OTPInput from "@/components/ui/otp-input";
+import ArchivalInvoice from "@/components/shop/ArchivalInvoice";
 
 export default function ProfilePage() {
     const { user, updateProfile, addAddress, removeAddress, logout, setDefaultAddress } = useAuthStore();
@@ -40,6 +41,10 @@ export default function ProfilePage() {
     const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
     const [selectedOrderForPrint, setSelectedOrderForPrint] = useState<Order | null>(null);
+    const [actionModal, setActionModal] = useState<{ isOpen: boolean; action: 'cancel' | 'return' | 'replace' | null }>({
+        isOpen: false,
+        action: null
+    });
     const [isLoading, setIsLoading] = useState(true);
     const [newAddress, setNewAddress] = useState({
         label: 'Home' as 'Home' | 'Work' | 'Other',
@@ -182,9 +187,9 @@ export default function ProfilePage() {
 
     if (!user) {
         return (
-            <div className="h-screen bg-cream/10 relative overflow-hidden flex flex-col items-center justify-center p-6">
-                {/* Login/Signup Placeholder - Keeping existing logic but full height centered */}
-                <div className="absolute inset-0 opacity-[0.05] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #000 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
+            <div className="bg-[#FDFBF7] h-screen relative overflow-hidden flex flex-col items-center justify-center p-6">
+                {/* Subtle Grid Background */}
+                <div className="fixed inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
                 <div className="relative z-10 w-full max-w-lg mb-8 flex justify-center">
                     <div className="inline-flex bg-slate/5 backdrop-blur-xl p-2 rounded-full border border-slate/10 shadow-xl">
                         <button
@@ -225,8 +230,11 @@ export default function ProfilePage() {
     }
 
     return (
-        <div className="h-screen bg-cream/10 pt-24 pb-6 overflow-hidden flex flex-col">
-            <div className="container mx-auto px-4 lg:px-8 max-w-[1400px] h-full flex-1 min-h-0">
+        <div className="bg-[#FDFBF7] h-screen pt-24 pb-6 overflow-hidden flex flex-col relative">
+            {/* Subtle Grid Background */}
+            <div className="fixed inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
+
+            <div className="container mx-auto px-4 lg:px-8 max-w-[1400px] h-full flex-1 min-h-0 relative z-10">
                 {isLoading ? (
                     <ProfileSkeleton />
                 ) : (
@@ -234,7 +242,7 @@ export default function ProfilePage() {
                         {/* Sidebar */}
                         <div className="lg:col-span-3 flex flex-col gap-4 h-full">
                             {/* Profile Card */}
-                            <div className="bg-white/40 backdrop-blur-xl rounded-[2.5rem] p-6 border border-white/40 shadow-xl text-center relative overflow-hidden flex-shrink-0">
+                            <div className="bg-white rounded-[2.5rem] p-6 border-2 border-slate/5 shadow-2xl text-center relative overflow-hidden flex-shrink-0">
                                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-maroon/20 to-transparent" />
                                 <div className="relative w-24 h-24 mx-auto mb-4">
                                     <div className="absolute inset-0 bg-maroon rounded-full blur-2xl opacity-10" />
@@ -252,7 +260,7 @@ export default function ProfilePage() {
                             </div>
 
                             {/* Navigation */}
-                            <nav className="flex-1 bg-white/30 backdrop-blur-xl rounded-[2.5rem] p-4 border border-white/30 shadow-lg flex flex-col gap-2 overflow-y-auto">
+                            <nav className="flex-1 bg-white rounded-[2.5rem] p-4 border-2 border-slate/5 shadow-2xl flex flex-col gap-2 overflow-y-auto">
                                 {[
                                     { id: 'orders', label: t('profile_orders'), icon: Box },
                                     { id: 'returns', label: t('profile_returns'), icon: RefreshCcw },
@@ -304,15 +312,15 @@ export default function ProfilePage() {
                         </div>
 
                         {/* Main Content Area */}
-                        <div className="lg:col-span-9 bg-white/40 backdrop-blur-3xl rounded-[3rem] border border-white/40 shadow-2xl overflow-hidden relative flex flex-col h-full">
+                        <div className="lg:col-span-9 bg-white rounded-[3rem] border-2 border-slate/5 shadow-2xl overflow-hidden relative flex flex-col h-full">
                             {/* Header */}
                             <div className="p-8 pb-4 border-b border-white/20 flex-shrink-0">
                                 <BackButton className="mb-6" />
                                 <span className="text-maroon font-black tracking-[0.4em] uppercase text-[10px] mb-2 block">
                                     {activeTab === 'orders' ? 'Track Orders' : activeTab === 'settings' ? 'Profile Details' : activeTab === 'returns' ? 'Returns Portal' : 'My Hub'}
                                 </span>
-                                <h3 className="text-3xl font-body font-light uppercase text-slate tracking-tight italic">
-                                    {activeTab === 'orders' ? 'Your' : activeTab === 'settings' ? 'Edit' : activeTab === 'returns' ? 'Initiate' : 'My'} <span className="text-maroon not-italic font-bold">
+                                <h3 className="text-3xl font-heading font-black uppercase text-slate tracking-tighter italic leading-none">
+                                    {activeTab === 'orders' ? 'Your' : activeTab === 'settings' ? 'Edit' : activeTab === 'returns' ? 'Initiate' : 'My'} <span className="text-maroon not-italic">
                                         {activeTab === 'orders' ? 'Orders' : activeTab === 'settings' ? 'Info' : activeTab === 'returns' ? 'Returns' : 'Addresses'}
                                     </span>
                                 </h3>
@@ -648,56 +656,268 @@ export default function ProfilePage() {
 
                 {/* Order Modal */}
                 {showDetailsModal && selectedOrder && (
-                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 animate-in fade-in duration-300">
+                    <div className="fixed inset-0 z-[9999] flex items-start justify-center px-4 pb-4 pt-32 animate-in fade-in duration-300">
                         <div className="absolute inset-0 bg-slate/60 backdrop-blur-xl" onClick={() => setShowDetailsModal(false)} />
-                        <div className="relative w-full max-w-3xl bg-white rounded-[3rem] shadow-2xl p-8 max-h-[85vh] overflow-hidden flex flex-col">
-                            <div className="flex justify-between items-center mb-6">
+                        <div className="relative w-full max-w-3xl bg-white rounded-[2rem] shadow-2xl h-full max-h-[85vh] overflow-hidden flex flex-col border border-slate/20">
+                            {/* Sticky Header */}
+                            <div className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl flex justify-between items-start pb-4 border-b border-slate/10 px-8 pt-6">
                                 <div>
-                                    <span className="text-maroon font-black tracking-widest uppercase text-[10px]">Order Details</span>
-                                    <h4 className="text-2xl font-black uppercase text-slate">#{selectedOrder.id}</h4>
+                                    <span className="bg-gradient-to-r from-maroon to-rose-600 bg-clip-text text-transparent font-black tracking-[0.2em] uppercase text-[10px] block mb-1">
+                                        Order Details
+                                    </span>
+                                    <h4 className="text-3xl font-black uppercase text-slate tracking-tighter">#{selectedOrder.id}</h4>
+                                    <p className="text-[10px] text-slate/40 font-bold uppercase tracking-widest mt-1 flex items-center gap-2">
+                                        Placed on {new Date(selectedOrder.date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                        <span className="w-1 h-1 rounded-full bg-slate/20" />
+                                        {new Date(selectedOrder.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                                    </p>
                                 </div>
-                                <button onClick={() => setShowDetailsModal(false)}><X size={20} className="text-slate/40" /></button>
+                                <button
+                                    onClick={() => setShowDetailsModal(false)}
+                                    className="p-2 -mr-2 text-slate/40 hover:text-white hover:bg-slate/90 rounded-full transition-all duration-300"
+                                >
+                                    <X size={20} />
+                                </button>
                             </div>
 
-                            <div className="overflow-y-auto flex-1 pr-2 space-y-6">
-                                <div className="space-y-4">
+                            <div className="overflow-y-auto flex-1 px-8 py-6 space-y-8 scrollbar-hide">
+                                {/* Detailed Items List */}
+                                <div className="grid grid-cols-1 gap-3 pt-6">
                                     {selectedOrder.items.map((item, idx) => (
-                                        <div key={idx} className="flex justify-between items-center p-4 bg-slate/5 rounded-2xl">
-                                            <div>
-                                                <p className="font-black text-xs uppercase text-slate">{item.name}</p>
-                                                <p className="text-[9px] font-bold text-slate/40 uppercase tracking-widest">Size: {item.selectedSize} | Qty: {item.quantity}</p>
+                                        <div
+                                            key={idx}
+                                            className="group flex gap-4 p-3 bg-white hover:bg-slate/[0.02] rounded-2xl border border-slate/5 hover:border-slate/10 transition-all duration-300 shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)]"
+                                            style={{ animationDelay: `${idx * 100}ms` }}
+                                        >
+                                            <div className="w-16 h-16 rounded-xl bg-slate/5 relative overflow-hidden shrink-0 border border-slate/5">
+                                                <Image src={item.image || "/placeholder.jpg"} alt={item.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
                                             </div>
-                                            <p className="font-black text-xs">₹{(item.price * item.quantity).toLocaleString()}</p>
+                                            <div className="flex-1 min-w-0 flex flex-col justify-center">
+                                                <div className="flex justify-between items-start">
+                                                    <div>
+                                                        <p className="font-black text-xs uppercase text-slate truncate pr-4">{item.name}</p>
+                                                        <p className="text-[10px] font-bold text-slate/40 uppercase tracking-widest mt-1">
+                                                            Size: <span className="text-slate/60">{item.selectedSize}</span>
+                                                            <span className="mx-2 text-slate/20">|</span>
+                                                            Qty: <span className="text-slate/60">{item.quantity}</span>
+                                                        </p>
+                                                    </div>
+                                                    <p className="font-black text-sm text-slate">₹{(item.price * item.quantity).toLocaleString()}</p>
+                                                </div>
+                                            </div>
                                         </div>
                                     ))}
                                 </div>
 
-                                {/* Order Tracking Timeline */}
+                                {/* Order Status & Tracking */}
                                 <div className="py-8 border-y border-slate/5">
-                                    <OrderTrackingTimeline
-                                        currentStatus={selectedOrder.status}
-                                        statusHistory={selectedOrder.statusHistory}
-                                        expectedDeliveryDate={selectedOrder.expectedDeliveryDate}
-                                    />
+                                    {['Cancelled', 'Refunded', 'Returned', 'Replaced'].includes(selectedOrder.status) ? (
+                                        <div className="flex flex-col items-center justify-center py-8 text-center space-y-4 bg-red-50/50 rounded-[2rem] border border-red-100">
+                                            <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center text-red-500 mb-2">
+                                                {selectedOrder.status === 'Replaced' ? <RefreshCcw size={24} /> : <X size={24} />}
+                                            </div>
+                                            <div>
+                                                <h5 className="text-xl font-black uppercase text-red-500 tracking-tight">Order {selectedOrder.status}</h5>
+                                                <p className="text-[10px] font-bold text-red-400 uppercase tracking-widest mt-1">
+                                                    This order has been {selectedOrder.status.toLowerCase()}.
+                                                </p>
+                                                {selectedOrder.status === 'Replaced' && (
+                                                    <p className="text-[10px] text-slate/40 mt-2">A replacement order has been generated.</p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <OrderTrackingTimeline
+                                            currentStatus={selectedOrder.status}
+                                            statusHistory={selectedOrder.statusHistory}
+                                            expectedDeliveryDate={selectedOrder.expectedDeliveryDate}
+                                        />
+                                    )}
+
+                                    {/* Pickup Date Display for Returns/Replacements */}
+                                    {selectedOrder.expectedPickupDate && ['Returned', 'Replaced', 'Refunded'].includes(selectedOrder.status) && (
+                                        <div className="mt-6 p-4 bg-orange-50/50 rounded-2xl border border-orange-100 flex items-center justify-between">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
+                                                    <Box size={20} />
+                                                </div>
+                                                <div>
+                                                    <h6 className="text-xs font-black uppercase text-orange-700">Pickup Scheduled</h6>
+                                                    <p className="text-[10px] font-bold text-orange-600/60 uppercase tracking-widest">
+                                                        Agent will arrive by {new Date(selectedOrder.expectedPickupDate).toLocaleDateString('en-IN', { weekday: 'long', month: 'short', day: 'numeric' })}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-[9px] font-black uppercase text-orange-500 tracking-widest">Time</p>
+                                                <p className="text-xs font-bold text-orange-700">9 AM - 6 PM</p>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
 
-                                <div className="p-6 rounded-[2rem] border-2 border-slate text-slate flex justify-between items-center mt-8">
-                                    <div>
-                                        <p className="text-[9px] text-slate/60 font-black uppercase tracking-widest mb-1">Status</p>
-                                        <p className="text-base font-black uppercase tracking-tight">{selectedOrder.status}</p>
+                                {/* Info Grid: Address, Payment, Summary - with Premium Styling */}
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 auto-rows-fr">
+                                    {/* Delivery Address */}
+                                    <div className="p-5 rounded-[1.5rem] bg-slate/[0.02] border border-slate/5 hover:border-slate/10 hover:shadow-[0_4px_20px_rgba(0,0,0,0.02)] transition-all duration-300 flex flex-col group h-full">
+                                        <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate/5">
+                                            <div className="w-8 h-8 rounded-full bg-blue-50/50 flex items-center justify-center text-blue-500 group-hover:scale-110 transition-transform">
+                                                <MapPin size={14} />
+                                            </div>
+                                            <span className="text-[9px] text-slate/40 font-black uppercase tracking-widest group-hover:text-blue-500 transition-colors">Delivery Address</span>
+                                        </div>
+                                        <div className="flex-1">
+                                            <p className="text-xs font-black uppercase text-slate mb-1">{selectedOrder.address.name}</p>
+                                            <p className="text-[10px] font-bold text-slate/50 uppercase leading-relaxed">
+                                                {selectedOrder.address.street},<br />
+                                                {selectedOrder.address.city}, {selectedOrder.address.state}<br />
+                                                <span className="text-slate/40">{selectedOrder.address.zip}</span>
+                                            </p>
+                                            <p className="text-[10px] font-bold text-slate/50 uppercase mt-2 pt-2 border-t border-slate/5 flex items-center gap-2">
+                                                <Smartphone size={10} className="text-slate/30" />
+                                                {selectedOrder.address.phone}
+                                            </p>
+                                        </div>
                                     </div>
-                                    <div className="text-right">
-                                        <p className="text-[9px] text-slate/60 font-black uppercase tracking-widest mb-1">Total</p>
-                                        <p className="text-2xl font-black tracking-tighter">₹{selectedOrder.total.toLocaleString()}</p>
+
+                                    {/* Payment Info */}
+                                    <div className="p-5 rounded-[1.5rem] bg-slate/[0.02] border border-slate/5 hover:border-slate/10 hover:shadow-[0_4px_20px_rgba(0,0,0,0.02)] transition-all duration-300 flex flex-col group h-full">
+                                        <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate/5">
+                                            <div className="w-8 h-8 rounded-full bg-emerald-50/50 flex items-center justify-center text-emerald-500 group-hover:scale-110 transition-transform">
+                                                {selectedOrder.paymentMethod === 'card' && <CreditCard size={14} />}
+                                                {selectedOrder.paymentMethod === 'upi' && <Smartphone size={14} />}
+                                                {selectedOrder.paymentMethod === 'cod' && <Banknote size={14} />}
+                                                {selectedOrder.paymentMethod === 'bank' && <Home size={14} />}
+                                            </div>
+                                            <span className="text-[9px] text-slate/40 font-black uppercase tracking-widest group-hover:text-emerald-500 transition-colors">Payment Details</span>
+                                        </div>
+                                        <div className="flex-1 space-y-4">
+                                            <div>
+                                                <p className="text-[8px] text-slate/30 uppercase font-black tracking-widest mb-1">Method</p>
+                                                <p className="text-xs font-black uppercase text-slate">
+                                                    {selectedOrder.paymentMethod === 'cod' ? 'Cash on Delivery' : selectedOrder.paymentMethod}
+                                                </p>
+                                            </div>
+                                            <div>
+                                                <p className="text-[8px] text-slate/30 uppercase font-black tracking-widest mb-1">Status</p>
+                                                <span className={cn("inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all",
+                                                    selectedOrder.paymentStatus === 'Completed' ? "bg-emerald-50 text-emerald-600 border border-emerald-100" :
+                                                        selectedOrder.paymentStatus === 'Failed' ? "bg-rose-50 text-rose-600 border border-rose-100" :
+                                                            "bg-orange-50 text-orange-600 border border-orange-100"
+                                                )}>
+                                                    {selectedOrder.paymentStatus === 'Completed' ? <CheckCircle2 size={10} /> :
+                                                        selectedOrder.paymentStatus === 'Failed' ? <XCircle size={10} /> : <Clock size={10} />}
+                                                    {selectedOrder.paymentStatus}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Order Summary */}
+                                    <div className="p-5 rounded-[1.5rem] bg-gradient-to-br from-slate/[0.02] to-slate/[0.05] border border-slate/5 hover:border-slate/10 hover:shadow-[0_4px_20px_rgba(0,0,0,0.02)] transition-all duration-300 flex flex-col justify-between group h-full">
+                                        <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate/5">
+                                            <div className="w-8 h-8 rounded-full bg-slate/10 flex items-center justify-center text-slate group-hover:text-maroon group-hover:bg-maroon/10 transition-all">
+                                                <ShoppingBag size={14} />
+                                            </div>
+                                            <span className="text-[9px] text-slate/40 font-black uppercase tracking-widest group-hover:text-maroon transition-colors">Order Summary</span>
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <div className="flex justify-between items-center text-[10px] font-bold text-slate/50 uppercase tracking-wide">
+                                                <span>Subtotal</span>
+                                                <span>₹{selectedOrder.total.toLocaleString()}</span>
+                                            </div>
+                                            <div className="flex justify-between items-center text-[10px] font-bold text-emerald-600 uppercase tracking-wide">
+                                                <span>Shipping</span>
+                                                <span className="bg-emerald-50 px-2 py-0.5 rounded text-[9px]">Free</span>
+                                            </div>
+                                            <div className="flex justify-between items-end pt-3 mt-3 border-t border-slate/10">
+                                                <span className="text-[10px] font-black text-slate uppercase tracking-widest">Grand Total</span>
+                                                <span className="text-xl font-black text-maroon tracking-tighter">₹{selectedOrder.total.toLocaleString()}</span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
+
                             </div>
 
-                            <div className="mt-6 pt-6 border-t border-slate/5">
-                                <Button onClick={() => handlePrintInvoice(selectedOrder)} variant="outline" className="w-full h-12 rounded-xl text-[10px] uppercase font-black tracking-widest border-slate/10 hover:bg-slate hover:text-white">Download Invoice</Button>
+                            {/* Floating Action Bar */}
+                            <div className="p-6 bg-white/80 backdrop-blur-xl border-t border-slate/10 flex flex-col gap-4 z-40">
+                                {/* Action Buttons Grid */}
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                    {/* Cancel Button */}
+                                    {['Order Placed', 'Processing', 'Confirmed'].includes(selectedOrder.status) && (
+                                        <Button
+                                            onClick={() => setActionModal({ isOpen: true, action: 'cancel' })}
+                                            variant="outline"
+                                            className="h-12 rounded-xl text-[10px] uppercase font-black tracking-widest border-red-100 text-red-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 col-span-2 md:col-span-1"
+                                        >
+                                            Cancel Order
+                                        </Button>
+                                    )}
+
+                                    {/* Refund & Replace */}
+                                    {selectedOrder.status === 'Delivered' && (
+                                        (() => {
+                                            const isReturnable = (Date.now() - new Date(selectedOrder.date).getTime()) < 7 * 24 * 60 * 60 * 1000;
+
+                                            if (!isReturnable) {
+                                                return (
+                                                    <div className="col-span-2 md:col-span-2 text-center flex items-center justify-center bg-slate/5 rounded-xl border border-slate/10 px-4">
+                                                        <p className="text-[9px] font-black uppercase text-slate/40 tracking-widest">
+                                                            Return window closed
+                                                        </p>
+                                                    </div>
+                                                );
+                                            }
+
+                                            return (
+                                                <>
+                                                    <Button
+                                                        onClick={() => setActionModal({ isOpen: true, action: 'return' })}
+                                                        variant="outline"
+                                                        className="h-12 rounded-xl text-[10px] uppercase font-black tracking-widest border-slate/10 hover:bg-slate/5 hover:border-slate/20"
+                                                    >
+                                                        Request Refund
+                                                    </Button>
+                                                    <Button
+                                                        onClick={() => setActionModal({ isOpen: true, action: 'replace' })}
+                                                        variant="outline"
+                                                        className="h-12 rounded-xl text-[10px] uppercase font-black tracking-widest border-slate/10 hover:bg-slate/5 hover:border-slate/20"
+                                                    >
+                                                        Replace Item
+                                                    </Button>
+                                                </>
+                                            );
+                                        })()
+                                    )}
+
+                                    {/* Download Invoice - Takes remaining space or full width if no other actions */}
+                                    <Button
+                                        onClick={() => handlePrintInvoice(selectedOrder)}
+                                        variant="default"
+                                        className={cn(
+                                            "h-12 rounded-xl text-[10px] bg-slate text-white uppercase font-black tracking-widest hover:bg-maroon shadow-lg transition-all",
+                                            // Dynamic spanning logic
+                                            ['Order Placed', 'Processing', 'Confirmed'].includes(selectedOrder.status) ? "col-span-2 md:col-span-3" :
+                                                selectedOrder.status === 'Delivered' && ((Date.now() - new Date(selectedOrder.date).getTime()) < 7 * 24 * 60 * 60 * 1000) ? "col-span-2 md:col-span-2" :
+                                                    "col-span-2 md:col-span-4"
+                                        )}
+                                    >
+                                        Download Invoice
+                                    </Button>
+                                </div>
                             </div>
                         </div>
                     </div>
+                )}
+
+                {selectedOrder && (
+                    <OrderActionModals
+                        order={selectedOrder}
+                        isOpen={actionModal.isOpen}
+                        action={actionModal.action}
+                        onClose={() => setActionModal({ isOpen: false, action: null })}
+                    />
                 )}
 
                 {/* Password Modal */}

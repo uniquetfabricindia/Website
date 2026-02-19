@@ -15,6 +15,22 @@ export interface Product {
   rating: number;
   reviewCount: number;
   addedDate?: Date;
+  // New Filters for Women's Section
+  exclusiveOnline?: boolean;
+  collection?: string;
+  dressStyle?: string;
+  pattern?: string;
+  brand?: string;
+  productType?: string;
+  fabric?: string;
+  fit?: string;
+  length?: string;
+  occasion?: string;
+  waistRise?: string;
+  sleeves?: string;
+  neck?: string;
+  inStock?: boolean;
+  popularity?: number; // 0-100 score
 }
 
 export interface CartItem extends Product {

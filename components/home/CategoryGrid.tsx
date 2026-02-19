@@ -124,20 +124,29 @@ export default function CategoryGrid() {
                         </Link>
                     </motion.div>
 
-                    {/* Brand/Quote - Small Tile with 3D Tilt */}
-                    <Tilt options={{ max: 15, scale: 1.02, speed: 400, glare: true, "max-glare": 0.2 }} className="md:col-span-1 md:row-span-1 relative h-full">
+                    {/* Brand/Quote - Small Tile with Isometric Depth */}
+                    <div className="md:col-span-1 md:row-span-1 relative h-full">
                         <motion.div
                             variants={itemVariants}
-                            className="relative h-full w-full rounded-[2rem] overflow-visible border border-white/5 bg-[#1C1C1C] p-6 flex flex-col justify-between group hover:border-maroon/30 transition-all duration-300"
-                            style={{ transformStyle: 'preserve-3d' }}
+                            className="relative h-full w-full rounded-[2rem] overflow-visible border-2 border-white/5 bg-white/5 p-6 flex flex-col justify-between group hover:border-maroon/30 transition-all duration-700 shadow-2xl backdrop-blur-md"
+                            style={{
+                                transform: 'perspective(1000px) rotateX(10deg) rotateY(-10deg)',
+                                transformStyle: 'preserve-3d'
+                            }}
+                            whileHover={{
+                                rotateX: 15,
+                                rotateY: -15,
+                                translateZ: 20,
+                                scale: 1.05
+                            }}
                         >
                             {/* 3D Floating Image */}
-                            <div className="absolute -right-8 -top-16 w-80 h-[30rem] z-20 pointer-events-none transition-transform duration-500 ease-out group-hover:scale-110 group-hover:-translate-y-8 group-hover:rotate-6" style={{ transform: 'translateZ(80px)' }}>
+                            <div className="absolute -right-12 -top-24 w-80 h-[35rem] z-20 pointer-events-none transition-transform duration-700 ease-out group-hover:scale-110 group-hover:-translate-y-12 group-hover:rotate-12" style={{ transform: 'translateZ(100px)' }}>
                                 <Image
                                     src="/display_img/couple.png"
                                     alt="Fashion Couple"
                                     fill
-                                    className="object-contain drop-shadow-[0_40px_60px_rgba(0,0,0,0.6)]"
+                                    className="object-contain drop-shadow-[0_60px_80px_rgba(0,0,0,0.8)]"
                                 />
                             </div>
 
@@ -146,12 +155,12 @@ export default function CategoryGrid() {
                             </div>
 
                             <div className="absolute top-6 left-6 z-30" style={{ transform: 'translateZ(60px)' }}>
-                                <span className="bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full text-white font-black tracking-[0.25em] uppercase text-[9px] border border-white/10 shadow-xl inline-block">
-                                    ESTB. 2026
+                                <span className="bg-black/80 backdrop-blur-xl px-4 py-2 rounded-full text-white font-black tracking-[0.3em] uppercase text-[10px] border border-white/20 shadow-2xl inline-block">
+                                    UNIQUE ARCHIVE
                                 </span>
                             </div>
                         </motion.div>
-                    </Tilt>
+                    </div>
 
                     {/* Kids Collection - Small Tile */}
                     <motion.div variants={itemVariants} className="md:col-span-1 md:row-span-1 group relative rounded-[2rem] overflow-hidden border border-white/5 bg-[#1C1C1C]">
