@@ -7,8 +7,10 @@ import { useOrderStore, Order } from "@/store/useOrderStore";
 import { Package, Truck, CheckCircle2, Search, Clock, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import { BackButton } from "@/components/global/BackButton";
 
-export default function TrackOrderPage() {
+function TrackOrderContent() {
     const searchParams = useSearchParams();
     const queryId = searchParams.get('id');
     const [orderId, setOrderId] = useState(queryId || "");
@@ -47,6 +49,7 @@ export default function TrackOrderPage() {
     return (
         <div className="bg-cream min-h-screen py-20 px-6">
             <div className="container mx-auto max-w-4xl">
+                <BackButton className="mb-12" />
                 <div className="text-center mb-16">
                     <span className="text-gold font-bold tracking-[0.4em] uppercase text-xs mb-4 block">Order Status</span>
                     <h1 className="text-5xl md:text-7xl font-heading font-black text-slate uppercase">Track Your <span className="italic font-medium text-maroon">Shipment</span></h1>
@@ -128,7 +131,9 @@ export default function TrackOrderPage() {
                                             <MapPin size={16} />
                                             <span className="uppercase tracking-widest font-bold">Shipping Address</span>
                                         </div>
-                                        <span className="font-bold text-slate text-right max-w-[200px] leading-relaxed">{searchedOrder.address}</span>
+                                        <span className="font-bold text-slate text-right max-w-[200px] leading-relaxed">
+                                            {searchedOrder.address.street}, {searchedOrder.address.city}, {searchedOrder.address.state} {searchedOrder.address.zip}
+                                        </span>
                                     </div>
                                 </CardContent>
                             </Card>
@@ -157,5 +162,15 @@ export default function TrackOrderPage() {
                 )}
             </div>
         </div>
+    );
+}
+
+export default function TrackOrderPage() {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-cream flex items-center justify-center">
+            <Package className="w-12 h-12 text-maroon animate-pulse" />
+        </div>}>
+            <TrackOrderContent />
+        </Suspense>
     );
 }

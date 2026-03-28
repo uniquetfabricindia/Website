@@ -1,9 +1,9 @@
-import { Product } from "@/types";
+import { Product, Order, CartItem, Address } from "@/types";
 
 export const CATEGORIES = [
-    { id: 'men', name: 'Men', href: '/shop/men', image: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?q=80&w=2070&auto=format&fit=crop' },
-    { id: 'women', name: 'Women', href: '/shop/women', image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=2070&auto=format&fit=crop' },
-    { id: 'kids', name: 'Kids', href: '/shop/kids', image: 'https://images.unsplash.com/photo-1519233940173-100234ac6c0f?q=80&w=2070&auto=format&fit=crop' },
+    { id: 'men', name: 'Men', href: '/shop/men', image: '/display_img/men.jpg' },
+    { id: 'women', name: 'Women', href: '/shop/women', image: '/display_img/women.jpg' },
+    { id: 'kids', name: 'Kids', href: '/shop/kids', image: '/display_img/kidgirl.jpg' },
 ];
 
 export const INITIAL_MOCK_PRODUCTS: Product[] = [
@@ -21,11 +21,13 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         ],
         category: 'Men',
         sizes: ['S', 'M', 'L', 'XL'],
-        colors: ['#000000', '#FFFFFF', '#808080'],
+        colors: ['#1C1C1C', '#FFFFFF', '#7A7A7A'],
         isNew: true,
         description: 'Premium cotton oversized t-shirt with street style graphic print. Comfortable fit for all-day wear.',
         rating: 4.5,
-        reviewCount: 120
+        reviewCount: 28,
+        inStock: true,
+        popularity: 65
     },
     {
         id: '2',
@@ -38,11 +40,13 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         images: ['https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1000&auto=format&fit=crop'],
         category: 'Women',
         sizes: ['XS', 'S', 'M', 'L'],
-        colors: ['#3b82f6', '#000000'],
+        colors: ['#1C1C1C', '#8B0000'],
         isNew: false,
         description: 'Cozy vintage wash hoodie perfect for winter layering.',
         rating: 4.8,
-        reviewCount: 85
+        reviewCount: 85,
+        inStock: true,
+        popularity: 88
     },
     {
         id: '3',
@@ -55,11 +59,13 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         images: ['https://images.unsplash.com/photo-1517438476312-10d79c077309?q=80&w=1000&auto=format&fit=crop'],
         category: 'Men',
         sizes: ['30', '32', '34', '36'],
-        colors: ['#000000', '#556b2f'],
+        colors: ['#1C1C1C', '#7A7A7A'],
         isNew: true,
         description: 'Functional cargo joggers with multiple pockets.',
         rating: 4.2,
-        reviewCount: 45
+        reviewCount: 64,
+        inStock: false,
+        popularity: 78
     },
     {
         id: '4',
@@ -72,7 +78,7 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         images: ['https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=1000&auto=format&fit=crop'],
         category: 'Men',
         sizes: ['M', 'L', 'XL'],
-        colors: ['#1a1a1b', '#2c3e50'],
+        colors: ['#1C1C1C', '#7A7A7A'],
         isNew: true,
         description: 'Technical utility vest with modular pocket system. Engineered for urban exploration.',
         rating: 4.9,
@@ -106,7 +112,7 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         images: ['https://images.unsplash.com/photo-1622243503549-063a5658097b?q=80&w=1000&auto=format&fit=crop'],
         category: 'Kids',
         sizes: ['2Y', '4Y', '6Y', '8Y'],
-        colors: ['#FFFFFF', '#000000', '#F3F4F6'],
+        colors: ['#FFFFFF', '#1C1C1C', '#FFE8A1'],
         isNew: true,
         description: 'Street-ready cotton tee for the next generation of hypebeasts.',
         rating: 4.4,
@@ -208,7 +214,7 @@ export const INITIAL_MOCK_PRODUCTS: Product[] = [
         images: ['https://images.unsplash.com/photo-1519233940173-100234ac6c0f?q=80&w=1000&auto=format&fit=crop'],
         category: 'Kids',
         sizes: ['6Y', '8Y', '10Y', '12Y'],
-        colors: ['#000000', '#FF0000'],
+        colors: ['#1C1C1C', '#B22222'],
         isNew: false,
         description: 'Lightweight, durable windbreaker for active juniors. Essential for transition weather.',
         rating: 4.6,
@@ -278,6 +284,42 @@ const generateMockProducts = (count: number): Product[] => {
         'Tee', 'Hoodie', 'Joggers', 'Shell', 'Parka', 'Gilet', 'Trousers', 'Jumper',
         'Cargo', 'Denim', 'Utility', 'Vest', 'Windbreaker', 'Bomber', 'Shorts'
     ];
+
+    // Women's Specific Data Pools
+    const w_collections = ['Summer 24', 'Winter Icons', 'Essentials', 'Runway Edit', 'Street Luxe'];
+    const w_dressStyles = ['A-Line', 'Bodycon', 'Maxi', 'Midi', 'Mini', 'Wrap', 'Slip'];
+    const w_patterns = ['Solid', 'Floral', 'Striped', 'Checked', 'Abstract', 'Geometric', 'Animal Print'];
+    const w_brands = ['Unique-T Studio', 'Zara', 'H&M', 'Mango', 'Urbanic', 'Vero Moda', 'Only']; // Mock Brands
+    const w_fabrics = ['Cotton', 'Polyester', 'Silk', 'Linen', 'Denim', 'Wool', 'Viscose', 'Blends'];
+    const w_fits = ['Regular', 'Slim', 'Oversized', 'Relaxed', 'Skinny', 'Loose'];
+    const w_lengths = ['Cropped', 'Regular', 'Long', 'Maxi', 'Mini', 'Midi'];
+    const w_occasions = ['Casual', 'Formal', 'Party', 'Workwear', 'Vacation', 'Loungewear'];
+    const w_waistRises = ['High Rise', 'Mid Rise', 'Low Rise'];
+    const w_sleeves = ['Sleeveless', 'Short Sleeve', 'Long Sleeve', '3/4 Sleeve', 'Cap Sleeve'];
+    const w_productTypes = ['Dress', 'Top', 'Bottom', 'Outerwear', 'Jumpsuit', 'Set'];
+
+    // Men's Specific Data Pools
+    const m_brands = ['Unique-T Studio', 'Nike', 'Adidas', 'Puma', 'Levis', 'Jack & Jones', 'US Polo Assn'];
+    const m_productTypes = ['T-Shirt', 'Shirt', 'Jeans', 'Trousers', 'Shorts', 'Jackets', 'Blazers', 'Suits'];
+    const m_fabrics = ['Cotton', 'Polyester', 'Linen', 'Denim', 'Wool', 'Blends'];
+    const m_patterns = ['Solid', 'Striped', 'Checked', 'Printed', 'Graphic', 'Colorblock'];
+    const m_necks = ['Round Neck', 'V-Neck', 'Polo', 'Mandarin', 'Hooded', 'High Neck'];
+    const m_sleeves = ['Short Sleeve', 'Long Sleeve', 'Sleeveless', 'Half Sleeve'];
+    const m_occasions = ['Casual', 'Formal', 'Sportswear', 'Party', 'Loungewear'];
+    const m_waistRises = ['Mid Rise', 'Low Rise', 'High Rise'];
+    const m_fits = ['Regular', 'Slim', 'Oversized', 'Skinny', 'Tapered', 'Relaxed'];
+
+    // Kids' Specific Data Pools
+    const k_brands = ['H&M Kids', 'Zara Kids', 'Mothercare', 'Gini & Jony', 'Allen Solly Junior', 'Gap Kids', 'United Colors of Benetton'];
+    const k_productTypes = ['T-Shirt', 'Shirt', 'Jeans', 'Trousers', 'Shorts', 'Jackets', 'Dresses', 'Skirts', 'Sets', 'Pyjamas'];
+    const k_fabrics = ['Cotton', 'Denim', 'Fleece', 'Wool', 'Blends', 'Jersey'];
+    const k_patterns = ['Cartoon', 'Animal', 'Printed', 'Solid', 'Striped', 'Polka Dot', 'Graphic'];
+    const k_necks = ['Round Neck', 'V-Neck', 'Polo', 'Hooded', 'Collared'];
+    const k_sleeves = ['Short Sleeve', 'Long Sleeve', 'Sleeveless', 'Cap Sleeve'];
+    const k_occasions = ['Playtime', 'Party', 'Casual', 'School', 'Sportswear'];
+    const k_waistRises = ['Mid Rise', 'Regular Waist', 'Elastic Waist'];
+    const k_fits = ['Regular', 'Relaxed', 'Slim', 'Loose'];
+
     const imageCollections = {
         'Men': [
             'https://images.unsplash.com/photo-1576566588028-4147f3842f27',
@@ -310,9 +352,35 @@ const generateMockProducts = (count: number): Product[] => {
         const basePrice = Math.floor(Math.random() * 8000) + 1200;
         const discount = Math.random() > 0.7 ? Math.floor(Math.random() * 40) + 10 : 0;
         const price = Math.floor(basePrice * (1 - discount / 100));
+        const inStock = Math.random() > 0.2; // 80% in stock
+        const popularity = Math.floor(Math.random() * 100);
 
         const catImages = imageCollections[category as keyof typeof imageCollections];
         const randomImgBase = catImages[Math.floor(Math.random() * catImages.length)];
+
+        // Assign Gender Specific Filters
+        const isWomen = category === 'Women';
+        const isMen = category === 'Men';
+        const isKids = category === 'Kids';
+
+        const exclusiveOnline = isWomen ? Math.random() > 0.7 : undefined;
+        const collection = isWomen ? w_collections[Math.floor(Math.random() * w_collections.length)] : undefined;
+        const dressStyle = isWomen ? w_dressStyles[Math.floor(Math.random() * w_dressStyles.length)] : undefined;
+
+        // Shared but gender-specific pools
+        const pattern = isWomen ? w_patterns[Math.floor(Math.random() * w_patterns.length)] : (isMen ? m_patterns[Math.floor(Math.random() * m_patterns.length)] : (isKids ? k_patterns[Math.floor(Math.random() * k_patterns.length)] : undefined));
+        const brand = isWomen ? w_brands[Math.floor(Math.random() * w_brands.length)] : (isMen ? m_brands[Math.floor(Math.random() * m_brands.length)] : (isKids ? k_brands[Math.floor(Math.random() * k_brands.length)] : undefined));
+        const productType = isWomen ? w_productTypes[Math.floor(Math.random() * w_productTypes.length)] : (isMen ? m_productTypes[Math.floor(Math.random() * m_productTypes.length)] : (isKids ? k_productTypes[Math.floor(Math.random() * k_productTypes.length)] : undefined));
+        const fabric = isWomen ? w_fabrics[Math.floor(Math.random() * w_fabrics.length)] : (isMen ? m_fabrics[Math.floor(Math.random() * m_fabrics.length)] : (isKids ? k_fabrics[Math.floor(Math.random() * k_fabrics.length)] : undefined));
+        const fit = isWomen ? w_fits[Math.floor(Math.random() * w_fits.length)] : (isMen ? m_fits[Math.floor(Math.random() * m_fits.length)] : (isKids ? k_fits[Math.floor(Math.random() * k_fits.length)] : undefined));
+        const occasion = isWomen ? w_occasions[Math.floor(Math.random() * w_occasions.length)] : (isMen ? m_occasions[Math.floor(Math.random() * m_occasions.length)] : (isKids ? k_occasions[Math.floor(Math.random() * k_occasions.length)] : undefined));
+        const waistRise = isWomen ? w_waistRises[Math.floor(Math.random() * w_waistRises.length)] : (isMen ? m_waistRises[Math.floor(Math.random() * m_waistRises.length)] : (isKids ? k_waistRises[Math.floor(Math.random() * k_waistRises.length)] : undefined));
+        const sleeves = isWomen ? w_sleeves[Math.floor(Math.random() * w_sleeves.length)] : (isMen ? m_sleeves[Math.floor(Math.random() * m_sleeves.length)] : (isKids ? k_sleeves[Math.floor(Math.random() * k_sleeves.length)] : undefined));
+
+        // Men & Kids specific (neck)
+        const neck = isMen ? m_necks[Math.floor(Math.random() * m_necks.length)] : (isKids ? k_necks[Math.floor(Math.random() * k_necks.length)] : undefined);
+        // Women specific (Length is mostly women, though men have length in trousers... keep for women now or share if needed. Assuming women for now as prior code)
+        const length = isWomen ? w_lengths[Math.floor(Math.random() * w_lengths.length)] : undefined;
 
         extraProducts.push({
             id: i.toString(),
@@ -329,7 +397,25 @@ const generateMockProducts = (count: number): Product[] => {
             isNew: Math.random() > 0.8,
             description: `Premium ${category} apparel from our latest technical series. Crafted for performance and urban style.`,
             rating: parseFloat((Math.random() * (5 - 3.5) + 3.5).toFixed(1)),
-            reviewCount: Math.floor(Math.random() * 200) + 5
+            reviewCount: Math.floor(Math.random() * 200) + 5,
+            addedDate: new Date(Date.now() - Math.floor(Math.random() * 10) * 24 * 60 * 60 * 1000),
+
+            // Women's Specific Fields
+            exclusiveOnline,
+            collection,
+            dressStyle,
+            pattern,
+            brand,
+            productType,
+            fabric,
+            fit,
+            length,
+            occasion,
+            waistRise,
+            sleeves,
+            neck,
+            inStock,
+            popularity
         });
     }
     return extraProducts;
@@ -338,4 +424,82 @@ const generateMockProducts = (count: number): Product[] => {
 export const MOCK_PRODUCTS: Product[] = [
     ...INITIAL_MOCK_PRODUCTS,
     ...generateMockProducts(485)
+];
+
+export const MOCK_ADDRESS: Address = {
+    id: 'addr_1',
+    label: 'Home',
+    name: 'Harsh User',
+    street: '123 Fashion Street',
+    city: 'Mumbai',
+    state: 'Maharashtra',
+    zip: '400001',
+    country: 'India',
+    phone: '+91 9876543210',
+    email: 'user@example.com',
+    isDefault: true
+};
+
+const TODAY_DATE = new Date();
+const THREE_DAYS_AGO = new Date();
+THREE_DAYS_AGO.setDate(TODAY_DATE.getDate() - 3);
+
+const TEN_DAYS_AGO = new Date();
+TEN_DAYS_AGO.setDate(TODAY_DATE.getDate() - 10);
+
+const FIFTEEN_DAYS_AGO = new Date();
+FIFTEEN_DAYS_AGO.setDate(TODAY_DATE.getDate() - 15);
+
+export const MOCK_ORDERS: Order[] = [
+    {
+        id: 'ORD-ELIGIBLE-001',
+        items: [
+            { ...INITIAL_MOCK_PRODUCTS[0], quantity: 1, selectedSize: 'L', selectedColor: '#1C1C1C' }
+        ],
+        total: 999,
+        status: 'Delivered',
+        date: FIFTEEN_DAYS_AGO.toISOString(),
+        trackingNumber: 'TRK123456789',
+        address: MOCK_ADDRESS,
+        paymentMethod: 'upi',
+        paymentStatus: 'Completed',
+        statusHistory: [
+            { status: 'Confirmed', date: FIFTEEN_DAYS_AGO.toISOString(), message: 'Order Confirmed' },
+            { status: 'Shipped', date: TEN_DAYS_AGO.toISOString(), message: 'Order Shipped' },
+            { status: 'Delivered', date: THREE_DAYS_AGO.toISOString(), message: 'Delivered to recipient' }
+        ]
+    },
+    {
+        id: 'ORD-EXPIRED-001',
+        items: [
+            { ...INITIAL_MOCK_PRODUCTS[1], quantity: 1, selectedSize: 'S', selectedColor: '#8B0000' }
+        ],
+        total: 2499,
+        status: 'Delivered',
+        date: '2023-01-01T10:00:00Z',
+        trackingNumber: 'TRK987654321',
+        address: MOCK_ADDRESS,
+        paymentMethod: 'card',
+        paymentStatus: 'Completed',
+        statusHistory: [
+            { status: 'Confirmed', date: '2023-01-01T10:00:00Z', message: 'Order Confirmed' },
+            { status: 'Delivered', date: TEN_DAYS_AGO.toISOString(), message: 'Delivered to recipient' }
+        ]
+    },
+    {
+        id: 'ORD-PENDING-001',
+        items: [
+            { ...INITIAL_MOCK_PRODUCTS[2], quantity: 2, selectedSize: '32', selectedColor: '#1C1C1C' }
+        ],
+        total: 2998,
+        status: 'Processing',
+        date: TODAY_DATE.toISOString(),
+        trackingNumber: 'TRK-PENDING',
+        address: MOCK_ADDRESS,
+        paymentMethod: 'cod',
+        paymentStatus: 'Pending',
+        statusHistory: [
+            { status: 'Confirmed', date: TODAY_DATE.toISOString(), message: 'Order Confirmed' }
+        ]
+    }
 ];

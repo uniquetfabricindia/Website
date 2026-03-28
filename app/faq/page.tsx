@@ -6,6 +6,7 @@ import {
     AccordionItem,
     AccordionTrigger,
 } from "@/components/ui/accordion";
+import { BackButton } from "@/components/global/BackButton";
 
 const FAQS = [
     {
@@ -34,6 +35,7 @@ export default function FAQPage() {
     return (
         <div className="bg-cream min-h-screen py-20 px-6">
             <div className="container mx-auto max-w-4xl">
+                <BackButton className="mb-12" />
                 <div className="text-center mb-20">
                     <span className="text-gold font-bold tracking-[0.4em] uppercase text-xs mb-4 block">Knowledge Base</span>
                     <h1 className="text-5xl md:text-8xl font-heading font-black text-slate uppercase">Common <span className="italic font-medium text-maroon">Inquiries</span></h1>

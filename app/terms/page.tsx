@@ -1,10 +1,12 @@
 "use client";
 import React from "react";
+import { BackButton } from "@/components/global/BackButton";
 
 export default function TermsPage() {
     return (
         <div className="bg-cream min-h-screen py-20 px-6">
             <div className="container mx-auto max-w-3xl">
+                <BackButton className="mb-12" />
                 <h1 className="text-4xl md:text-6xl font-heading font-black text-slate uppercase mb-12">Terms of <span className="italic font-medium text-maroon">Service</span></h1>
                 <div className="prose prose-slate prose-lg font-body text-slate/70 space-y-8">
                     <section>

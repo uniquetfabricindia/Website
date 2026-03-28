@@ -14,6 +14,23 @@ export interface Product {
   description: string;
   rating: number;
   reviewCount: number;
+  addedDate?: Date;
+  // New Filters for Women's Section
+  exclusiveOnline?: boolean;
+  collection?: string;
+  dressStyle?: string;
+  pattern?: string;
+  brand?: string;
+  productType?: string;
+  fabric?: string;
+  fit?: string;
+  length?: string;
+  occasion?: string;
+  waistRise?: string;
+  sleeves?: string;
+  neck?: string;
+  inStock?: boolean;
+  popularity?: number; // 0-100 score
 }
 
 export interface CartItem extends Product {
@@ -27,6 +44,8 @@ export interface User {
   name: string;
   email: string;
   phone?: string;
+  dob?: string;
+  gender?: 'Male' | 'Female' | 'Other' | 'Prefer not to say';
   addresses: Address[];
 }
 
@@ -40,6 +59,11 @@ export interface Address {
   zip: string;
   country: string;
   phone: string;
+  email?: string;
+  landmark?: string;
+  flatNo?: string;
+  floorNo?: string;
+  coordinates?: { lat: number; lng: number };
   isDefault?: boolean;
 }
 
